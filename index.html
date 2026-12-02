@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snack Deck</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Snack Deck">
+<meta name="theme-color" content="#b8322a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and playful but calm: two tired parents, a baby nearby
+   IDEA a real deck of playing cards dealt on a red felt kitchen table; suits are body areas. Watch-along mode turns the felt to a plum TV-night table
+   PICTURE the face-up card itself, large, with its suit glyph, amount and a live timer ring
+   COLOUR red felt #b8322a (plum #3d1f4f at TV night), ivory cards, suit colours, sun-yellow powerups; warm paper below
+   TYPE Fredoka for card faces and titles + Nunito for text
+   LAYOUT laptop: controls left of a big card, scoreboard below; phone: tabs, card, buttons, controls, stats */
+:root{color-scheme:light dark;--bg:light-dark(#fbf3ea,#1c1413);--ink:light-dark(#2a1d1b,#f6ebe4);--soft:light-dark(#6d5a55,#c8b5ad);--panel:light-dark(#fff,#2a201e);--line:light-dark(#ead9cc,#43332f);--felt:#b8322a;--felt2:#8f231d;--felt0:#c9443a;--cardbg:#fffdf8;--cardink:#22191a;--sun:#ffc145}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.watch{--felt:#3d1f4f;--felt2:#24112f;--felt0:#55306a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;letter-spacing:-.01em;line-height:1.05}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.table{padding-top:max(clamp(24px,4vw,56px),env(safe-area-inset-top))}
+.wrap{max-width:1180px;margin:0 auto}
+.table{background:radial-gradient(120% 90% at 60% 30%,var(--felt0) 0,var(--felt) 45%,var(--felt2) 100%);color:#fff7f2}
+.table h1{font-size:clamp(34px,5vw,50px);margin:0 0 4px;font-weight:700}
+.table .sub{margin:0;color:#ffe3dc;max-width:46ch}
+.tabs{display:flex;gap:6px;margin-bottom:clamp(18px,3vw,30px);flex-wrap:wrap}
+.tabs a{font:600 17px Fredoka,sans-serif;color:#fff;text-decoration:none;padding:10px 18px;border-radius:12px;background:rgba(0,0,0,.18);min-height:44px}
+.tabs a[aria-current=page]{background:#fff;color:var(--felt2)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:start}
+.ctl{display:grid;gap:18px}
+.lab{font-size:14px;font-weight:800;color:#ffe3dc;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:600 16px Fredoka,Nunito,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--felt2);border-color:#fff}
+.seg button:hover,.btn:hover{border-color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.togs{display:grid}
+.tog{display:flex;align-items:center;gap:10px;font-weight:600;min-height:40px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--sun);flex:none}
+.stage{display:grid;justify-items:center;gap:16px}
+.dots{display:flex;gap:8px;min-height:14px}
+.dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3)}
+.dots i.on{background:#fff}.dots i.now{background:var(--sun)}
+.deck{position:relative;width:min(100%,380px);aspect-ratio:5/7}
+.deck::before,.deck::after{content:"";position:absolute;inset:0;border-radius:22px;background:#f1e4d6;transform:rotate(-4deg) translate(-8px,6px);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.deck::after{transform:rotate(3deg) translate(8px,4px);background:#e8d6c4}
+.card{position:absolute;inset:0;z-index:1;border-radius:22px;background:var(--cardbg);color:var(--cardink);box-shadow:0 18px 30px -12px rgba(30,5,0,.6);padding:22px 22px 20px;display:flex;flex-direction:column;gap:8px;border:6px solid #fff;outline:2px solid var(--c);outline-offset:-12px}
+.card.pw{background:#ffd24d;border-color:#fff3c4}
+.card.cu{background:#2b1638;color:#f7ecff;border-color:#6b4585}
+.card.cu .cue{color:#e5d5f0}.card.cu .tags span{background:#4b2b5e;color:#fff}
+.card.deal{animation:deal .45s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes deal{from{transform:translateY(-30px) rotate(-8deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card.deal{animation:none}}
+.corner{display:flex;justify-content:space-between;align-items:flex-start;font:700 15px Fredoka,sans-serif;color:var(--c)}
+.corner .lv{display:grid;justify-items:center;line-height:1}
+.corner .lv b{font-size:26px}
+.suit{font-size:14px;font-weight:800;color:var(--c)}
+.who{font:700 15px Fredoka,sans-serif;background:var(--c);color:#fff;padding:3px 10px;border-radius:999px}
+.glyph{flex:1;display:grid;place-items:center;position:relative;min-height:80px}
+.glyph svg{width:min(42%,140px);height:auto}
+.ring{position:absolute;inset:0;display:grid;place-items:center}
+.ring svg{width:min(56%,170px)}
+.ring .t{position:absolute;font:700 34px Fredoka,sans-serif;color:var(--cardink)}
+.card h2{font-size:clamp(23px,3.2vw,29px);margin:0;text-wrap:balance}
+.amt{font:700 clamp(21px,3vw,27px) Fredoka,sans-serif;color:var(--c)}
+.amt small{font-size:15px;color:#6b5a55;font-family:Nunito,sans-serif;font-weight:600}
+.cue{margin:0;font-size:15px;line-height:1.45;color:#4a3b38}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:#3b2c29}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(100%,460px)}
+.btn.main{background:#fff;color:var(--felt2);border-color:#fff;padding-inline:26px;font-size:18px}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#3a2300}
+.msg{min-height:24px;text-align:center;color:#fff3c9;font-weight:700;margin:0}
+.box{background:rgba(0,0,0,.2);border-radius:16px;padding:14px 16px}
+.box h3{font-size:19px;margin:0 0 8px}
+.tally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.tally div{font:700 34px Fredoka,sans-serif;line-height:1}
+.tally small{display:block;font:600 14px Nunito,sans-serif;color:#ffe3dc;margin-top:4px}
+.held{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font:600 14px Fredoka,sans-serif;border-radius:10px;border:0;padding:8px 12px;min-height:40px;background:#ffd24d;color:#3a2300;cursor:pointer}
+.chip:disabled{opacity:.45;cursor:default}
+.curse{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.15)}
+.curse:first-of-type{border-top:0}
+.curse b{font-family:Fredoka,sans-serif;font-weight:600}
+.curse span{font-size:14px;color:#ecdcf5;display:block}
+.none{color:#e8d3ef;font-size:14px;margin:0}
+.paper{background:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.pl{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.pl h3{font-size:26px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pl h3 span{font:700 15px Nunito,sans-serif;color:var(--soft)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.nums div{font:700 30px Fredoka,sans-serif;line-height:1}
+.nums small{display:block;font:600 13px Nunito,sans-serif;color:var(--soft);margin-top:4px}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.days i{aspect-ratio:1;border-radius:5px;background:var(--line);position:relative}
+.days i.l1{background:#f6b3a8}.days i.l2{background:#e8664f}.days i.l3{background:#b8322a}
+.days i.g::after{content:"";position:absolute;inset:30%;border-radius:50%;background:#fff}
+.days i.today{outline:2px solid var(--ink);outline-offset:1px}
+.dlab{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:var(--soft);margin:4px 0 12px}
+.lvrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lvrow .f{font-size:17px;width:5.6em}
+.bar{flex:1 1 100px;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;background:#b8322a}
+.bar.c b{background:#2287cc}
+.mini{font:600 15px Fredoka,sans-serif;min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 12px}
+.nudge{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--sun) 30%,var(--panel));font-weight:700;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.goal{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.cols h2{font-size:28px;margin:0 0 10px}
+.ladder{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ladder li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline}
+.ladder b{font:700 15px Fredoka,sans-serif;background:#b8322a;color:#fff;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.ladder.c b{background:#2287cc}
+.warn{border-left:4px solid #b8322a;padding:4px 0 4px 14px}
+input[type=text],select{font:16px Nunito,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+summary{font:600 20px Fredoka,sans-serif;cursor:pointer;min-height:32px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{white-space:nowrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+[hidden]{display:none!important}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.stage{order:-1}.ctl{order:1}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.deck{width:min(100%,340px)}}
+</style>
+</head>
+<body>
+<section class="band table">
+ <div class="wrap">
+  <nav class="tabs" aria-label="Decks"><a href="#snack" id="tabS">Snack Deck</a><a href="#watch" id="tabW">Watch-Along</a></nav>
+  <div class="grid">
+   <div class="ctl">
+    <div id="introS">
+     <h1>Snack Deck</h1>
+     <p class="sub">Tiny exercise cards for the gaps between feeds, naps and diaper changes. Deal a hand, play the cards, and come back when she needs you.</p>
+    </div>
+    <div id="introW" hidden>
+     <h1>Watch-Along</h1>
+     <p class="sub">Every time someone on the show draws a card, you draw one too. Exercise cards, powerups to keep, and curses to cast on each other.</p>
+    </div>
+    <div id="ctlS">
+     <div class="lab">Who's playing</div><div class="seg" id="who"></div>
+     <div class="lab" style="margin-top:16px">Hand size</div><div class="seg" id="size"></div>
+    </div>
+    <div id="ctlW" hidden class="ctl">
+     <div><div class="lab">Next draw goes to</div><div class="seg" id="turn"></div></div>
+     <div class="box"><h3>This episode</h3><div class="tally" id="tally"></div><button class="btn" id="bend">End of episode</button></div>
+     <div class="box"><h3>Active curses</h3><div id="curses"></div></div>
+     <div class="box"><h3>Powerups in hand</h3><div id="held"></div></div>
+    </div>
+    <div class="togs">
+     <label class="tog"><input type="checkbox" id="cf"> Core focus (more core cards)</label>
+     <label class="tog"><input type="checkbox" id="low"> Low-impact only</label>
+     <label class="tog"><input type="checkbox" id="quiet"> Baby's napping: quiet cards</label>
+     <label class="tog"><input type="checkbox" id="db"> We have dumbbells out</label>
+     <label class="tog"><input type="checkbox" id="mb"> We have the medicine ball out</label>
+    </div>
+   </div>
+   <div class="stage">
+    <div class="dots" id="dots" aria-label="Hand progress"></div>
+    <div class="deck" id="deck"></div>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="acts" id="acts"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band paper">
+ <div class="wrap">
+  <div class="goal"><h2 class="f" style="font-size:30px;margin:0 8px 0 0">Your scoreboard</h2>
+   <label for="goal" style="font-weight:700">Daily goal</label>
+   <select id="goal" style="width:auto"></select>
+  </div>
+  <div class="stats" id="stats"></div>
+ </div>
+</section>
+
+<section class="band paper" style="padding-top:0">
+ <div class="wrap cols">
+  <div>
+   <h2>How to play</h2>
+   <p><b>Snack Deck:</b> pick who's playing and deal a hand. Tap <b>Done</b> to score a card, <b>Swap</b> if it doesn't fit the moment, and <b>Baby needs me</b> to park the hand. It waits for you, with no penalty.</p>
+   <p><b>Watch-Along:</b> when someone on the show draws a card, tap <b>Draw</b>. Exercise cards are done on the spot. You keep powerups and play them later. You cast curses on the other person, and each curse lasts until its condition on screen is met. At the end of the episode, whoever did more cards picks a stretch for you both.</p>
+   <p>Both decks count toward the same scoreboard.</p>
+  </div>
+  <div>
+   <h2>The ladder</h2>
+   <ul class="ladder">
+    <li><b>Weeks 1–2</b><span>Level 1, one Snack hand of 1–3 cards a day, plus one episode.</span></li>
+    <li><b>Weeks 3–4</b><span>Two hands a day: one in the morning, one at bath or bedtime.</span></li>
+    <li><b>Weeks 5–8</b><span>Hands of 5, two or three a day. Level up when the scoreboard suggests it.</span></li>
+    <li><b>After that</b><span>Level 3, three to four hands a day, plus a weekend stroller walk.</span></li>
+   </ul>
+  </div>
+  <div>
+   <h2>Rebuilding after a C-section</h2>
+   <p>Core cards have their own level, so the core can go slower than everything else. Level 1 wakes up the deep muscles. Level 2 adds leg and arm movements while the core holds steady. Level 3 adds load, such as carries, the ball, and holding the plank longer.</p>
+   <ul class="ladder c">
+    <li><b>Every rep</b><span>Breathe out and zip up from the scar toward the belly button, then move. Breathe in to rest.</span></li>
+    <li><b>Swap the card</b><span>if there's doming along the midline, pulling or pain at the scar, leaking, or heaviness low in the pelvis.</span></li>
+   </ul>
+   <p class="warn" style="margin-top:12px">There are no sit-ups or crunches in this deck. If something lingers, a pelvic-floor physio can check the core and scar and tell you which level fits.</p>
+   <div class="names">
+    <div><label for="na" class="f" style="font-size:15px">Player 1</label><input type="text" id="na" maxlength="14"></div>
+    <div><label for="nb" class="f" style="font-size:15px">Player 2</label><input type="text" id="nb" maxlength="14"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band paper" style="padding-top:0">
+ <div class="wrap">
+  <details><summary>See the whole deck</summary><div class="scroll"><table id="all"></table></div></details>
+  <p style="margin-top:18px"><button class="mini" id="reset">Reset scores</button> <span style="color:var(--soft);font-size:14px">Progress is saved in this browser only.</span></p>
+ </div>
+</section>
+
+<script>
+{
+const G={
+ legs:'<path d="M20 70 L40 70 L40 50 L60 50 L60 30 L80 30" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>',
+ core:'<circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="9"/><circle cx="50" cy="50" r="11" fill="currentColor"/>',
+ arms:'<rect x="14" y="34" width="14" height="32" rx="5" fill="currentColor"/><rect x="72" y="34" width="14" height="32" rx="5" fill="currentColor"/><rect x="26" y="45" width="48" height="10" rx="5" fill="currentColor"/>',
+ stretch:'<path d="M14 64 C30 30, 46 30, 50 50 S70 70, 86 36" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>',
+ move:'<path d="M50 80 C20 60, 12 42, 22 30 C32 18, 46 24, 50 34 C54 24, 68 18, 78 30 C88 42, 80 60, 50 80Z" fill="currentColor"/>',
+ two:'<circle cx="38" cy="50" r="22" fill="none" stroke="currentColor" stroke-width="9"/><circle cx="62" cy="50" r="22" fill="none" stroke="currentColor" stroke-width="9"/>',
+ wild:'<path d="M50 14 L59 40 L86 40 L64 56 L72 82 L50 66 L28 82 L36 56 L14 40 L41 40Z" fill="currentColor"/>',
+ power:'<path d="M56 10 L24 56 L46 56 L40 90 L76 40 L54 40Z" fill="currentColor"/>',
+ curse:'<path d="M50 12 C72 12 84 30 84 48 C84 62 76 70 70 74 L70 86 L30 86 L30 74 C24 70 16 62 16 48 C16 30 28 12 50 12Z" fill="currentColor"/><circle cx="38" cy="48" r="8" fill="#2b1638"/><circle cx="62" cy="48" r="8" fill="#2b1638"/>'
+};
+const SU={legs:['Legs','#e14b33'],core:['Core rebuild','#2287cc'],arms:['Arms','#6d4fe6'],stretch:['Stretch','#0f9b8e'],move:['Move','#d98a00'],two:['Together','#d63b86'],wild:['Wild','#3b2c29']};
+// [id,suit,name,unit,[L1,L2,L3],cue,flags]  q quiet, b baby, i impact, t two players, d dumbbells, m medicine ball, e either
+const C=[
+['sit','legs','Sit to stand','reps',[8,12,20],'Sit down to a chair and stand back up without hands. Knees follow your toes.','q'],
+['wall','legs','Wall sit','sec',[15,30,45],'Back flat on the wall, thighs as low as feels fine. Breathe the whole time.','q'],
+['calf','legs','Calf raises','reps',[15,25,40],'Slow up, slow down. Holding or rocking the baby is allowed.','qb'],
+['lunge','legs','Reverse lunge','each',[4,8,12],'Step back and lower gently, then push through the front heel. Hold a counter if needed.',''],
+['bridge','legs','Glute bridge','reps',[8,15,25],'On your back, knees bent. Breathe out and gently lift the pelvic floor as your hips rise.','q'],
+['clam','legs','Clamshells','each',[8,12,20],'On your side, knees bent, heels together. Open the top knee without rolling back.','q'],
+['sumo','legs','Baby sumo squat','reps',[5,8,12],'Hold her snug against your chest, feet wide, toes out. Sit back and rise slowly.','b'],
+['step','legs','Step-ups','each',[6,10,16],'Use the bottom stair. Push through the whole foot, stand tall at the top.',''],
+['goblet','legs','Goblet squat','reps',[6,10,15],'Hold one dumbbell or the ball at your chest. Breathe out and zip up as you stand.','qe'],
+['rdl','legs','Dumbbell hip hinge','reps',[8,10,14],'Soft knees, push your hips back, let the weights slide down your thighs. Squeeze your glutes to stand.','qd'],
+['breath','core','360° breathing','breaths',[5,8,10],'Breathe in: ribs widen, belly softens. Breathe out: lift the pelvic floor and draw the lower belly gently in.','q'],
+['zip','core','Zip-up hold','holds',[5,8,10],'Breathe out and draw the lower belly in and up, like zipping tight jeans from the scar to the belly button. Hold 5 seconds, breathing softly.','q'],
+['tilt','core','Pelvic tilts','reps',[8,12,16],'On your back, knees bent. Breathe out and gently flatten your low back, then release.','q'],
+['heel','core','Heel slides','each',[6,10,14],'On your back, zip up and slide one heel out as you breathe out. Low back stays quiet.','q'],
+['fall','core','Bent-knee fallouts','each',[6,10,14],'On your back, let one knee open slowly to the side without the pelvis tipping.','q'],
+['toe','core','Toe taps','each',[4,8,12],'Knees up at 90°, zip up, lower one toe to the floor and back. Make it smaller if your belly domes.','q'],
+['bug','core','Dead bug','each',[4,8,12],'Arms up, knees bent. Lower the opposite arm and leg. Back stays heavy.','q'],
+['bird','core','Bird dog','each',[5,8,12],'On hands and knees, reach the opposite arm and leg long. Keep your hips level.','q'],
+['inc','core','Counter plank','sec',[15,30,45],'Hands on the kitchen counter, body in one line. Breathe, don\'t hold your breath.','q'],
+['bear','core','Bear hover','sec',[5,10,20],'On hands and knees, zip up and lift your knees 2 cm. Lower them before your belly domes.','q'],
+['sp','core','Side plank on knees','secEach',[10,20,30],'Elbow under shoulder, knees bent, hips lifted.','q'],
+['tummy','core','Tummy-time plank','sec',[15,25,40],'On forearms and knees, face to face with her during tummy time. Make faces.','qb'],
+['march','core','Standing march','reps',[20,30,50],'Tall posture, knees to hip height, opposite arm swings.','q'],
+['ballsq','core','Bridge with ball squeeze','reps',[8,12,18],'Ball between your knees. Breathe out, squeeze the ball, zip up and lift your hips.','qm'],
+['press','core','Ball press-out','reps',[6,10,14],'Sit tall with the ball at your chest. Breathe out, zip up, press it straight out, hold 2 seconds, bring it back.','qm'],
+['suit','core','Suitcase carry','secEach',[20,30,45],'One dumbbell at your side. Walk tall without leaning, then switch hands.','qd'],
+['halo','core','Ball halo','each',[3,5,8],'Standing, ribs down, circle the ball slowly around your head. Each direction counts.','qm'],
+['push','arms','Counter push-ups','reps',[6,10,15],'Hands on the counter edge, chest between your hands, push away.','q'],
+['angel','arms','Wall angels','reps',[6,10,15],'Back and arms on the wall, slide your arms up and down like a snow angel.','q'],
+['row','arms','Jug rows','each',[8,12,16],'Laundry jug, water jug or diaper bag. Hinge forward and pull your elbow to your ribs.','q'],
+['dbrow','arms','Dumbbell row','each',[8,12,15],'One hand on a chair, flat back. Pull the dumbbell to your hip.','qd'],
+['curl','arms','Biceps curls','reps',[8,12,15],'Elbows by your ribs, slow on the way down. Good practice for lifting a car seat.','qd'],
+['fpress','arms','Floor press','reps',[8,12,15],'Lie on your back, knees bent, dumbbells over your chest. Breathe out as you press.','qd'],
+['ohp','arms','Overhead press','reps',[6,10,12],'Seated or standing, ribs down, press up without arching your back.','qd'],
+['dip','arms','Chair dips','reps',[5,8,12],'Hands on a sturdy chair edge, bend your elbows straight back.',''],
+['fpush','arms','Floor push-ups','reps',[3,6,10],'Knees down is perfect. Chest goes toward the floor, body stays in one line.','q'],
+['squeeze','arms','Shoulder blade squeeze','reps',[10,15,20],'Squeeze for two seconds. The best fix for a feeding hunch.','q'],
+['cat','stretch','Cat-cow','reps',[6,10,12],'On hands and knees, round up, then arch gently. Move with your breath.','q'],
+['door','stretch','Doorway chest stretch','sec',[20,30,45],'Forearms on the door frame, step through until your chest opens.','q'],
+['hip','stretch','Hip flexor stretch','secEach',[20,30,45],'Half-kneel, tuck your tailbone, lean forward slightly.','q'],
+['neck','stretch','Neck release','secEach',[15,20,30],'Ear toward your shoulder, opposite shoulder heavy.','q'],
+['child','stretch',"Child's pose",'sec',[30,45,60],'Knees wide, arms long, forehead down. Breathe into your back.','q'],
+['thread','stretch','Thread the needle','each',[4,6,8],'On hands and knees, slide one arm under the other and rotate.','q'],
+['ham','stretch','Stair hamstring stretch','secEach',[20,30,45],'Heel on the second stair, leg straight, hinge from your hips.','q'],
+['walk','move','Carrier walk','min',[3,5,10],'Baby in the carrier or stroller. Brisk enough to talk, too fast to sing.','b'],
+['dance','move','One-song dance','sec',[60,120,180],'Kitchen dance party. She will love the show.','b'],
+['stairs','move','Stair laps','laps',[1,2,4],'Up and down the stairs. Hands free: never carry the baby on stair laps.',''],
+['box','move','Shadow boxing','sec',[30,45,60],'Soft knees, quick jabs, stay light on your feet.','q'],
+['chop','move','Ball wood chop','each',[6,8,12],'Move the ball from high on one side to low on the other, slow and controlled.','qm'],
+['feet','move','Fast feet','sec',[15,25,40],'Quick little steps on the spot.','i'],
+['jacks','move','Jumping jacks','reps',[10,20,30],'Only when jumping feels fine. Step-jacks also count.','i'],
+['mirror','two','Mirror squats','reps',[8,12,20],'Face each other. One leads, the other copies; swap halfway.','qt'],
+['hiwall','two','High-five wall sit','sec',[15,30,45],'Side by side on the wall, high-five every five seconds.','qt'],
+['back','two','Back-to-back squat','reps',[5,8,12],'Lean into each other\'s backs and slide down together.','qt'],
+['rps','two','Rock-paper-scissors lunges','rounds',[3,5,8],'Loser of each round does two lunges per leg.','qt'],
+['hipush','two','High-five push-ups','reps',[4,8,12],'From the counter or on your knees, facing each other, high-five between reps.','qt'],
+['pass','two','Chest pass','reps',[10,20,30],'Stand two metres apart and pass the ball from the chest. Breathe out on every throw.','qtm'],
+['bpass','two','Back-to-back ball pass','rounds',[4,6,10],'Stand back to back and pass the ball around in a circle. Turn gently from the ribs.','qtm'],
+['tag','two','Toe tag','sec',[20,30,45],'Try to tap each other\'s toes. Light, quick feet.','it'],
+['choice','wild',"Baby's choice",'wild',[1,1,1],'Asleep? One minute of any stretch card. Fussy? Two minutes of bounce-walking her.','qb'],
+['rest','wild','Rest card','wild',[1,1,1],'Drink a full glass of water and high-five. It still counts.','q']
+];
+const PW=[
+['veto','Veto','Throw away an exercise card you just drew. No reps, no score.'],
+['hand','Hand-off','Give the exercise card you just drew to your partner.'],
+['dbl','Double up','Your partner has to do your current card with you.'],
+['lift','Lift a curse','Remove one curse that is on you, right now.']
+];
+const CU=[
+['couch','Curse of the floor','No sitting on the couch until the next card is drawn. Floor sitting only: cross-legged, kneeling, or child\'s pose.'],
+['okay','Curse of the echo','Every time someone on screen says "okay", 2 calf raises. Lasts until the next card.'],
+['walk','Curse of the slow walk','Whenever the players on screen are walking, march on the spot. Lasts until the next card (2 minutes at most).'],
+['wall','Curse of the long conversation','Wall sit through the next on-screen conversation, up to 45 seconds.'],
+['snack','Curse of the plank toll','Before you get a snack or drink, pay 10 seconds of counter plank. Lasts until the end of the episode.'],
+['train','Curse of the missed connection','If anyone on screen misses a train, bus or ferry, you owe 10 sit-to-stands. Lasts until the end of the episode.'],
+['map','Curse of the map check','Every time someone on screen checks a map, 5 squats. Ends after three maps.'],
+['heavy','Curse of heavy hands','Hold a dumbbell, the ball or a water jug at your chest until the next card. Put it down whenever you need to, then pick it up again.'],
+['baby','Curse of the baby monitor','The next time the baby needs something, you go, and do 10 calf raises while you\'re there.'],
+['zip','Curse of the zipper','Every time someone on screen runs, do one 5-second zip-up hold. Lasts until the next card.']
+];
+const card=id=>C.find(c=>c[0]===id);
+const has=(c,f)=>c[6].includes(f);
+const U={reps:'reps',each:'each side',sec:'s',secEach:'s each side',min:'min',laps:'laps',rounds:'rounds',breaths:'breaths',holds:'holds',wild:''};
+const timed=c=>['sec','secEach','min'].includes(c[3]);
+const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const $=id=>document.getElementById(id);
+const other=p=>p==='a'?'b':'a';
+const KEY='snackdeck-v1';
+const fresh=()=>({names:{a:'Him',b:'Her'},lv:{a:1,b:1},lvC:{a:1,b:1},since:{a:0,b:0},sinceC:{a:0,b:0},goal:1,who:'ab',size:3,low:true,quiet:false,cf:true,db:false,mb:false,log:{a:{},b:{}},hand:null,
+ w:{turn:'a',cur:null,ep:{a:0,b:0},held:{a:[],b:[]},curses:[]}});
+let st=fresh();
+let tm=null,ac=null,dealt=false,mode='snack';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(d){let s=d&&d.log?d:null;if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}if(s&&s.log){const f=fresh();st=Object.assign(f,s);for(const k of ['lvC','sinceC'])st[k]=Object.assign(f[k],s[k]||{});st.w=Object.assign(f.w,s.w||{})}}
+const players=()=>st.who==='ab'?['a','b']:[st.who];
+const lvl=(c,p)=>c[1]==='core'?st.lvC[p]:st.lv[p];
+function ok(c,ps){return !(st.low&&has(c,'i'))&&!(st.quiet&&!has(c,'q'))&&!(ps.length<2&&has(c,'t'))&&!(has(c,'d')&&!st.db)&&!(has(c,'m')&&!st.mb)&&!(has(c,'e')&&!st.db&&!st.mb)}
+function pick(ps,ex,lastSuit,noWild){let p=C.filter(c=>ok(c,ps)&&!ex.includes(c[0])&&!(noWild&&c[1]==='wild'));
+ const core=p.filter(c=>c[1]==='core'&&c[1]!==lastSuit);
+ if(st.cf&&core.length&&Math.random()<.35)return core[Math.floor(Math.random()*core.length)];
+ const v=p.filter(c=>c[1]!==lastSuit&&c[1]!=='wild');const w=p.filter(c=>c[1]==='wild');
+ const src=!noWild&&Math.random()<.08&&w.length?w:(v.length?v:p);return src[Math.floor(Math.random()*src.length)]}
+function bump(p,k){const d=dk();const l=st.log[p];l[d]=l[d]||{c:0,h:0};l[d][k]++}
+function credit(c,ps){for(const p of ps){bump(p,'c');if(c[1]==='core')st.sinceC[p]++;else st.since[p]++}}
+// ---- Snack deck
+function deal(){const ids=[],ps=players();for(let i=0;i<st.size;i++){const c=pick(ps,ids,ids.length?card(ids[ids.length-1])[1]:null);if(c)ids.push(c[0])}st.hand={ids,i:0,paused:false};stopT();dealt=true;$('msg').textContent='';save();render()}
+function done(){const h=st.hand;stopT();credit(card(h.ids[h.i]),players());h.i++;if(h.i>=h.ids.length){for(const p of players())bump(p,'h');st.hand=null;$('msg').textContent='Hand complete. Nicely done!'}else{dealt=true;$('msg').textContent=''}save();render()}
+function swap(){const h=st.hand;stopT();const c=pick(players(),h.ids,card(h.ids[h.i])[1]);if(c){h.ids[h.i]=c[0];dealt=true}save();render()}
+// ---- Watch-along
+function wDraw(){const w=st.w,p=w.turn;stopT();const r=Math.random();
+ if(r<.16)w.cur={k:'pw',id:PW[Math.floor(Math.random()*PW.length)][0],p};
+ else if(r<.38){const act=w.curses.map(x=>x.id);const cs=CU.filter(x=>!act.includes(x[0]));const x=(cs.length?cs:CU)[Math.floor(Math.random()*(cs.length?cs:CU).length)];w.cur={k:'cu',id:x[0],p}}
+ else{const c=pick(['a','b'],[],null,true);w.cur={k:'ex',id:c[0],p,both:has(c,'t')}}
+ dealt=true;$('msg').textContent='';save();render()}
+function wNext(){st.w.turn=other(st.w.cur.p);st.w.cur=null;stopT();save();render()}
+function wPs(){const x=st.w.cur;return x.both?['a','b']:[x.p]}
+function wAct(a){const w=st.w,x=w.cur;
+ if(a==='done'){credit(card(x.id),wPs());for(const p of wPs())w.ep[p]++;$('msg').textContent='Scored!';wNext()}
+ else if(a==='keep'){const h=w.held[x.p];if(h.length<3){h.push(x.id);$('msg').textContent=st.names[x.p]+' keeps '+PW.find(q=>q[0]===x.id)[1]+'.'}else $('msg').textContent='Hand full (3 max), so this powerup is discarded.';wNext()}
+ else if(a==='cast'){w.curses.push({id:x.id,on:other(x.p)});$('msg').textContent='Cursed: '+st.names[other(x.p)]+'!';wNext()}}
+function wPlay(p,i){const w=st.w,x=w.cur,id=w.held[p][i];
+ if(id==='lift'){const j=w.curses.findIndex(c=>c.on===p);if(j<0)return;w.curses.splice(j,1);$('msg').textContent='Curse lifted.'}
+ else{if(!x||x.k!=='ex'||x.p!==p||x.both)return;
+  if(id==='veto'){w.cur=null;w.turn=other(p);$('msg').textContent='Vetoed.'}
+  else if(id==='hand'){x.p=other(p);$('msg').textContent='Handed off to '+st.names[x.p]+'.'}
+  else if(id==='dbl'){x.both=true;$('msg').textContent='Doubled: you both do it.'}}
+ w.held[p].splice(i,1);stopT();dealt=true;save();render()}
+function wEnd(){const w=st.w,e=w.ep;const t=e.a===e.b?'A tie! You each pick a stretch card for the other.':esc(st.names[e.a>e.b?'a':'b'])+' wins '+Math.max(e.a,e.b)+' to '+Math.min(e.a,e.b)+' and picks a stretch card for you both.';
+ w.ep={a:0,b:0};w.curses=w.curses.filter(c=>!/end of the episode/.test(CU.find(x=>x[0]===c.id)[2]));w.cur=null;$('msg').innerHTML=t;save();render()}
+// ---- timer
+function stopT(){if(tm){clearInterval(tm);tm=null}}
+function beep(n){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+k*.25;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.21)}}catch(e){}}
+function startT(c,ps){const v=Math.min(...ps.map(p=>c[4][lvl(c,p)-1]));const per=c[3]==='min'?v*60:v;const phases=c[3]==='secEach'?2:1;let left=per,ph=1;beep(1);stopT();
+ const show=()=>{const r=$('ring');if(!r)return;r.querySelector('.arc').setAttribute('stroke-dashoffset',String(264*(1-left/per)));r.querySelector('.t').textContent=c[3]==='min'?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):left;$('tlab').textContent=phases===2?(ph===1?'First side':'Switch sides'):''};
+ $('ring').hidden=false;$('gl').style.visibility='hidden';show();
+ tm=setInterval(()=>{left--;if(left<=0){if(ph<phases){ph++;left=per;beep(2)}else{left=0;show();stopT();beep(3);const b=$('tbtn');if(b)b.textContent='Restart timer';return}}show()},1000)}
+// ---- render
+function cardHTML(c,ps,badge){const col=SU[c[1]][1];const amts=ps.map(p=>c[4][lvl(c,p)-1]);const same=amts.every(a=>a===amts[0]);
+ const amt=c[3]==='wild'?'Free card':same?amts[0]+' '+U[c[3]]:ps.map((p,i)=>esc(st.names[p])+' '+amts[i]).join(' · ')+' <small>'+U[c[3]]+'</small>';
+ const tags=[];if(has(c,'d'))tags.push('Dumbbells');if(has(c,'m'))tags.push('Medicine ball');if(has(c,'e'))tags.push('Dumbbell or ball');if(has(c,'b'))tags.push('Baby can join');if(has(c,'q'))tags.push('Nap-safe');if(has(c,'t'))tags.push('Two players');if(has(c,'i'))tags.push('Impact');
+ return `<div class="card${dealt?' deal':''}" style="--c:${col}"><div class="corner"><div class="lv"><b>${Math.min(...ps.map(p=>lvl(c,p)))}</b><svg viewBox="0 0 100 100" width="20">${G[c[1]]}</svg></div>${badge||`<span class="suit">${SU[c[1]][0]}</span>`}</div>
+ <div class="glyph"><svg id="gl" viewBox="0 0 100 100" style="color:${col}">${G[c[1]]}</svg><div class="ring" id="ring" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#f0e4dc" stroke-width="8"/><circle class="arc" cx="50" cy="50" r="42" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg><span class="t"></span></div></div>
+ <h2>${esc(c[2])}</h2><div class="amt">${amt}</div><p class="cue">${esc(c[5])}</p><div class="tags">${tags.map(t=>'<span>'+t+'</span>').join('')}<span id="tlab" style="background:none;padding:0"></span></div></div>`}
+function specialHTML(k,x,p){const pw=k==='pw';return `<div class="card ${k}${dealt?' deal':''}" style="--c:${pw?'#7a4b00':'#c79be0'}"><div class="corner"><span class="suit">${pw?'Powerup':'Curse'}</span><span class="who">${esc(st.names[p])}</span></div>
+ <div class="glyph"><svg viewBox="0 0 100 100" style="color:${pw?'#7a4b00':'#c79be0'}">${G[pw?'power':'curse']}</svg></div>
+ <h2>${esc(x[1])}</h2><div class="amt">${pw?'Keep it in your hand':'Cast it on '+esc(st.names[other(p)])}</div><p class="cue">${esc(x[2])}</p></div>`}
+const back=t=>`<div class="card" style="--c:#fff;align-items:center;justify-content:center;text-align:center;gap:14px;background:repeating-linear-gradient(45deg,var(--felt0) 0 12px,var(--felt) 12px 24px);border-color:#fff"><svg viewBox="0 0 100 100" width="90" style="color:#fff">${G.wild}</svg><h2 style="color:#fff">${t}</h2></div>`;
+function renderSnack(){const h=st.hand;
+ $('who').innerHTML=[['a',st.names.a],['b',st.names.b],['ab','Both of us']].map(([k,n])=>`<button data-w="${k}" aria-pressed="${st.who===k}">${esc(n)}</button>`).join('');
+ $('size').innerHTML=[[1,'1 card'],[3,'3 cards'],[5,'5 cards']].map(([k,n])=>`<button data-s="${k}" aria-pressed="${st.size===k}">${n}</button>`).join('');
+ if(h){$('dots').innerHTML=h.ids.map((_,i)=>`<i class="${i<h.i?'on':i===h.i?'now':''}"></i>`).join('');const c=card(h.ids[h.i]);$('deck').innerHTML=cardHTML(c,players());
+  $('acts').innerHTML=h.paused?`<button class="btn sun main" id="bres">Resume hand (${h.i+1} of ${h.ids.length})</button><button class="btn" id="bnew">Deal a new hand</button>`:
+  `<button class="btn main" id="bdone">Done</button>${timed(c)?'<button class="btn sun" id="tbtn">Start timer</button>':''}<button class="btn" id="bswap">Swap</button><button class="btn" id="bpause">Baby needs me</button>`}
+ else{$('dots').innerHTML='';$('deck').innerHTML=back('Ready when you are');$('acts').innerHTML=`<button class="btn main" id="bnew">Deal ${st.size} card${st.size>1?'s':''}</button>`}}
+function renderWatch(){const w=st.w,x=w.cur;$('dots').innerHTML='';
+ $('turn').innerHTML=['a','b'].map(k=>`<button data-t="${k}" aria-pressed="${w.turn===k}">${esc(st.names[k])}</button>`).join('');
+ $('tally').innerHTML=['a','b'].map(k=>`<div>${w.ep[k]}<small>${esc(st.names[k])}</small></div>`).join('');
+ $('curses').innerHTML=w.curses.length?w.curses.map((c,i)=>{const d=CU.find(q=>q[0]===c.id);return `<div class="curse"><div><b>${esc(d[1])}</b> on ${esc(st.names[c.on])}<span>${esc(d[2])}</span></div><button class="chip" data-cv="${i}">Curse over</button></div>`}).join(''):'<p class="none">No curses yet. Lucky you.</p>';
+ $('held').innerHTML=['a','b'].map(p=>`<div style="margin-top:4px"><b class="f">${esc(st.names[p])}</b><div class="held">${w.held[p].length?w.held[p].map((id,i)=>{const d=PW.find(q=>q[0]===id);const can=id==='lift'?w.curses.some(c=>c.on===p):!!(x&&x.k==='ex'&&x.p===p&&!x.both);return `<button class="chip" data-pl="${p}:${i}" title="${esc(d[2])}"${can?'':' disabled'}>${esc(d[1])}</button>`}).join(''):'<p class="none">Empty</p>'}</div></div>`).join('');
+ if(!x){$('deck').innerHTML=back('Wait for a draw on screen');$('acts').innerHTML=`<button class="btn main" id="bdraw">They drew! Draw for ${esc(st.names[w.turn])}</button>`;return}
+ if(x.k==='ex'){const c=card(x.id),ps=wPs();$('deck').innerHTML=cardHTML(c,ps,`<span class="who">${ps.length>1?'Both of you':esc(st.names[x.p])}</span>`);
+  $('acts').innerHTML=`<button class="btn main" data-wa="done">Done</button>${timed(c)?'<button class="btn sun" id="tbtn">Start timer</button>':''}`}
+ else{const d=(x.k==='pw'?PW:CU).find(q=>q[0]===x.id);$('deck').innerHTML=specialHTML(x.k,d,x.p);$('acts').innerHTML=`<button class="btn main" data-wa="${x.k==='pw'?'keep':'cast'}">${x.k==='pw'?'Keep it':'Cast it'}</button>`}}
+function render(){
+ document.body.classList.toggle('watch',mode==='watch');
+ for(const [id,on] of [['introS',mode==='snack'],['ctlS',mode==='snack'],['introW',mode==='watch'],['ctlW',mode==='watch']])$(id).hidden=!on;
+ $('tabS').setAttribute('aria-current',mode==='snack'?'page':'false');$('tabW').setAttribute('aria-current',mode==='watch'?'page':'false');
+ for(const k of ['low','quiet','cf','db','mb'])$(k).checked=!!st[k];$('na').value=st.names.a;$('nb').value=st.names.b;
+ if(mode==='watch')renderWatch();else renderSnack();
+ dealt=false;
+ $('goal').innerHTML=[1,2,3,4,5,6].map(n=>`<option value="${n}"${st.goal===n?' selected':''}>${n} Snack hand${n>1?'s':''} a day each</option>`).join('');
+ $('stats').innerHTML=['a','b'].map(stats).join('')}
+function lvRow(p,k,name,since,cls){const lv=st[k][p],need=25;return `<div class="lvrow"><b class="f">${name} ${lv}</b><button class="mini" data-lv="${p}:${k}:-1" aria-label="${name} level down">−</button><button class="mini" data-lv="${p}:${k}:1" aria-label="${name} level up">+</button><div class="bar ${cls}" title="Cards toward the next level"><b style="width:${lv<3?Math.min(100,since/need*100):100}%"></b></div></div>${lv<3&&since>=need?`<div class="nudge">${since} ${name.toLowerCase()} cards at level ${lv}. Ready for ${lv+1}?<button class="mini" data-lv="${p}:${k}:1">Level up</button></div>`:''}`}
+function stats(p){const l=st.log[p];const t=l[dk()]||{c:0,h:0};let streak=0;const d=new Date();if(!(l[dk(d)]&&l[dk(d)].c))d.setDate(d.getDate()-1);while(l[dk(d)]&&l[dk(d)].c){streak++;d.setDate(d.getDate()-1)}
+ let cells='',tot=0;for(let i=13;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const e=l[dk(x)];const n=e?e.c:0;tot+=n;cells+=`<i title="${dk(x)}: ${n} cards" class="${n>=6?'l3':n>=3?'l2':n>0?'l1':''}${e&&e.h>=st.goal?' g':''}${i===0?' today':''}"></i>`}
+ return `<div class="pl"><h3>${esc(st.names[p])}<span>${tot} cards in 14 days</span></h3>
+ <div class="nums"><div>${t.h}/${st.goal}<small>hands today</small></div><div>${t.c}<small>cards today</small></div><div>${streak}<small>day streak</small></div></div>
+ <div class="days">${cells}</div><div class="dlab"><span>2 weeks ago</span><span>White dot = goal met</span><span>Today</span></div>
+ ${lvRow(p,'lv','Level',st.since[p],'')}${lvRow(p,'lvC','Core',st.sinceC[p],'c')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.w){st.who=D.w;if(st.hand)deal();else{save();render()}}
+ else if(D.s){st.size=+D.s;save();render()}
+ else if(D.t){st.w.turn=D.t;save();render()}
+ else if(D.lv){const[p,k,dd]=D.lv.split(':');const n=Math.max(1,Math.min(3,st[k][p]+ +dd));if(n!==st[k][p]){st[k][p]=n;(k==='lv'?st.since:st.sinceC)[p]=0}save();render()}
+ else if(D.wa)wAct(D.wa);
+ else if(D.pl){const[p,i]=D.pl.split(':');wPlay(p,+i)}
+ else if(D.cv){const c=st.w.curses.splice(+D.cv,1)[0];if(c){credit(['','legs'],[c.on]);$('msg').textContent='Curse survived: +1 card for '+st.names[c.on]+'.'}save();render()}
+ else if(b.id==='bnew')deal();else if(b.id==='bdone')done();else if(b.id==='bswap')swap();
+ else if(b.id==='bpause'){stopT();st.hand.paused=true;$('msg').textContent='Hand parked. It will wait for you.';save();render()}
+ else if(b.id==='bres'){st.hand.paused=false;dealt=true;$('msg').textContent='';save();render()}
+ else if(b.id==='tbtn'){if(mode==='watch')startT(card(st.w.cur.id),wPs());else startT(card(st.hand.ids[st.hand.i]),players())}
+ else if(b.id==='bdraw')wDraw();else if(b.id==='bend')wEnd();
+ else if(b.id==='reset'){if(D.c){st.log={a:{},b:{}};st.since={a:0,b:0};st.sinceC={a:0,b:0};delete D.c;b.textContent='Reset scores';save();render()}else{D.c='1';b.textContent='Tap again to erase all scores'}}});
+for(const k of ['low','quiet','cf','db','mb'])$(k).addEventListener('change',e=>{st[k]=e.target.checked;save()});
+$('goal').addEventListener('change',e=>{st.goal=+e.target.value;save();render()});
+for(const k of ['a','b'])$('n'+k).addEventListener('change',e=>{st.names[k]=e.target.value.trim()||(k==='a'?'Him':'Her');save();render()});
+$('all').innerHTML='<thead><tr><th>Card</th><th>Suit</th><th>L1</th><th>L2</th><th>L3</th><th>Notes</th></tr></thead><tbody>'+C.map(c=>`<tr><td><b>${esc(c[2])}</b></td><td class="n"><span class="sw" style="background:${SU[c[1]][1]}"></span>${SU[c[1]][0]}</td>${c[4].map(v=>`<td class="n">${c[3]==='wild'?'–':v+(c[3]==='sec'||c[3]==='secEach'?' s':c[3]==='min'?' min':'')}</td>`).join('')}<td>${[c[3]==='each'||c[3]==='secEach'?'each side':'',has(c,'d')?'dumbbells':'',has(c,'m')?'medicine ball':'',has(c,'e')?'dumbbell or ball':'',has(c,'i')?'impact':'',has(c,'t')?'two players':'',has(c,'b')?'with baby':''].filter(Boolean).join(', ')}</td></tr>`).join('')
+ +PW.map(x=>`<tr><td><b>${esc(x[1])}</b></td><td class="n"><span class="sw" style="background:#ffc145"></span>Powerup</td><td colspan="3">Watch-Along</td><td>${esc(x[2])}</td></tr>`).join('')
+ +CU.map(x=>`<tr><td><b>${esc(x[1])}</b></td><td class="n"><span class="sw" style="background:#3d1f4f"></span>Curse</td><td colspan="3">Watch-Along</td><td>${esc(x[2])}</td></tr>`).join('')+'</tbody>';
+const route=()=>{const m=location.hash==='#watch'?'watch':'snack';if(m!==mode){stopT();mode=m;dealt=true;$('msg').textContent=''}render()};
+window.addEventListener('hashchange',route);
+window.claude?.hot?.snapshot?.(()=>st);
+const start=d=>{load(d);mode=location.hash==='#watch'?'watch':'snack';dealt=true;if(!st.hand)deal();else render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
