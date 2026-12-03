@@ -11,6 +11,7 @@ All decks: **https://jjmmcewan.github.io/snack-deck/decks/**
 | Cache-cache en français | https://jjmmcewan.github.io/snack-deck/cache-cache/ |
 | Enquête à l’imparfait | https://jjmmcewan.github.io/snack-deck/enquete/ |
 | Cartes avoir / être (printable) | https://jjmmcewan.github.io/snack-deck/avoir-etre/ |
+| Les classes de mots, en cartes | https://jjmmcewan.github.io/snack-deck/classes-de-mots/ |
 
 On iPhone: open a deck in Safari, tap **Share → Add to Home Screen**, and open it once while online. After that it works offline.
 

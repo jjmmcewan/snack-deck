@@ -1,0 +1,22 @@
+{
+  "name": "Les classes de mots, en cartes",
+  "short_name": "Classes de mots",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e0452b",
+  "theme_color": "#e0452b",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes de mots en cartes</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Classes de mots">
+<meta name="theme-color" content="#e0452b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, scolaire mais soigné, pour élèves de 7e année
+   IDEA: un vrai jeu de cartes — chaque classe de mots est une « couleur » du jeu
+   PICTURE: la grande carte retournable, au centre, phrase d'auteur au recto
+   COLOUR and TYPE: fond blanc, bandeau vermillon, 9 couleurs de classes; Literata pour les citations, Figtree pour l'interface
+   LAYOUT: bandeau titre + onglets, puis la carte et ses commandes; aide-mémoire et vue d'ensemble en dessous */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141318);--ink:light-dark(#1b1a20,#f1eff5);--soft:light-dark(#5d5a66,#b4b0bf);
+--line:light-dark(#e4e1ea,#2f2c36);--card:light-dark(#ffffff,#1f1d25);--band:light-dark(#e0452b,#b8321c);--bandInk:#fff;--chip:light-dark(#f3f1f6,#26232d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+header.band{background:var(--band);color:var(--bandInk);padding-bottom:0}
+h1{font:800 clamp(30px,5vw,48px)/1.05 Figtree,sans-serif;margin:0 0 8px;text-wrap:balance}
+header p{margin:0 0 20px;max-width:62ch;opacity:.95}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 16px Figtree,sans-serif;border:0;background:rgba(255,255,255,.18);color:#fff;padding:12px 18px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+button{font-family:inherit}
+button:focus-visible,select:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.bar label{font-size:14px;color:var(--soft)}
+select{font:16px Figtree,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.btn{font:600 16px Figtree,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{margin-inline-start:auto;font-size:14px;color:var(--soft);white-space:nowrap}
+/* carte */
+.stage{perspective:1600px}
+.flip{display:grid;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.flip.on{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:2px solid var(--c);border-radius:22px;
+padding:clamp(22px,4vw,44px);min-height:330px;display:flex;flex-direction:column;box-shadow:0 14px 34px -18px rgba(0,0,0,.35);position:relative}
+.back{transform:rotateY(180deg)}
+.corner{position:absolute;top:14px;inset-inline-start:16px;font:800 13px Figtree;letter-spacing:.02em;color:var(--soft)}
+.corner.r{inset-inline:auto 16px}
+.q{font:400 clamp(21px,3.2vw,30px)/1.4 Literata,Georgia,serif;margin:22px 0 18px;text-wrap:pretty}
+.q mark{background:light-dark(#fff1a8,#5a4b00);color:inherit;padding:0 .15em;border-radius:4px;text-decoration:underline 3px;text-underline-offset:5px;font-weight:600}
+.src{font:italic 15px/1.4 Literata,Georgia,serif;color:var(--soft);margin-top:auto}
+.ask{font-size:15px;color:var(--soft);margin-top:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font:800 clamp(24px,4vw,34px)/1.1 Figtree;color:var(--c);margin:18px 0 6px}
+.badge i{width:22px;height:22px;border-radius:50%;background:var(--c);display:inline-block}
+.sub{font-size:15px;color:var(--soft);margin:0 0 12px}
+.expl{font-size:17px;max-width:65ch;margin:0}
+.echo{font:400 17px/1.45 Literata,Georgia,serif;margin:14px 0 0;padding-top:14px;border-top:1px dashed var(--line);color:var(--soft)}
+.echo mark{background:none;color:var(--c);font-weight:600}
+.verdict{font:800 18px Figtree;margin:0 0 4px}
+.nav{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:18px}
+.choices button{min-height:48px;border-radius:12px;border:2px solid var(--c);background:var(--card);color:var(--ink);font:600 16px Figtree;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 12px}
+.choices button i{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.choices button.good{background:var(--c);color:#fff}
+.choices button.bad{opacity:.45;text-decoration:line-through}
+.choices button:disabled{cursor:default}
+.score{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;color:var(--soft);margin-top:14px;justify-content:center}
+.score b{color:var(--ink);font-size:20px}
+.hint{text-align:center;font-size:14px;color:var(--soft);margin-top:10px}
+/* aide-mémoire */
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.leg{border-radius:16px;border:1px solid var(--line);border-top:8px solid var(--c);padding:16px 18px;background:var(--card)}
+.leg h3{margin:0 0 4px;font:800 20px Figtree;color:var(--c)}
+.leg .ex{font:italic 15px Literata,Georgia,serif;color:var(--soft);margin:6px 0 0}
+.leg p{margin:0;font-size:15.5px}
+.inv{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--soft);margin-bottom:6px}
+/* vue d'ensemble */
+.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.mini{border-inline-start:6px solid var(--c);background:var(--card);border-radius:12px;padding:14px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line)}
+.mini .q{font-size:17px;margin:0 0 8px}
+.mini .src{font-size:13px}
+.mini b{color:var(--c)}
+details summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--soft);margin-top:6px}
+.note{font-size:14px;color:var(--soft);margin-top:24px;max-width:75ch}
+h2{font:800 clamp(24px,3vw,32px)/1.1 Figtree;margin:0 0 6px}
+.lead{color:var(--soft);margin:0 0 18px}
+.tcard{--c:var(--line);cursor:default}
+.gap{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--c);text-align:center;font-weight:600;color:var(--c);padding:0 .2em}
+.tag{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font:800 15px Figtree;color:#fff;background:var(--c);padding:6px 14px;border-radius:99px;margin-top:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row input{font:16px Figtree,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;flex:1 1 200px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}
+.opts button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 17px Literata,Georgia,serif;cursor:pointer}
+.opts button.good{border-color:#2f8a3b;background:#2f8a3b;color:#fff}
+.opts button.bad{border-color:#c4362b;color:#c4362b}
+.opts button:disabled{cursor:default}
+.res{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:16.5px}
+.res p{margin:0 0 8px}
+.res .q{font-size:19px;margin:0 0 10px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.flip{transition:none}}
+@media(max-width:600px){.count{margin-inline-start:0;width:100%}.face{min-height:290px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Les classes de mots, en cartes</h1>
+    <p>39 phrases célèbres de la littérature française. Un mot est surligné : à toi de trouver sa classe, puis retourne la carte pour vérifier avec une manipulation.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-v="cartes" aria-selected="true">Réviser</button>
+      <button role="tab" data-v="defi" aria-selected="false">Défi</button>
+      <button role="tab" data-v="trou" aria-selected="false">Phrase trouée</button>
+      <button role="tab" data-v="aide" aria-selected="false">Aide-mémoire</button>
+      <button role="tab" data-v="tout" aria-selected="false">Toutes les cartes</button>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+<div class="wrap">
+  <section id="play">
+    <div class="bar">
+      <label for="fCl">Classe</label>
+      <select id="fCl"></select>
+      <label for="fLv">Niveau</label>
+      <select id="fLv">
+        <option value="0">Tous</option><option value="1">★ Facile</option><option value="2">★★ Moyen</option><option value="3">★★★ Piège</option>
+      </select>
+      <button class="btn" id="mix">Mélanger</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="stage"><div class="flip" id="flip" tabindex="0" aria-live="polite"></div></div>
+    <div class="choices" id="choices" hidden></div>
+    <div class="nav">
+      <button class="btn" id="prev">← Précédente</button>
+      <button class="btn main" id="turn">Retourner</button>
+      <button class="btn" id="next">Suivante →</button>
+    </div>
+    <div class="score" id="score" hidden></div>
+    <p class="hint" id="hint">Clique sur la carte ou appuie sur Espace pour la retourner. Flèches ← → pour changer de carte.</p>
+  </section>
+
+  <section id="trou" hidden>
+    <div class="bar">
+      <label for="tCl">Classe</label>
+      <select id="tCl"></select>
+      <label for="tMode">Réponse</label>
+      <select id="tMode"><option value="ecrit">J'écris mon mot</option><option value="choix">À choix</option></select>
+      <button class="btn" id="tMix">Mélanger</button>
+      <span class="count" id="tCount"></span>
+    </div>
+    <div class="face tcard" id="tCard"></div>
+    <div class="nav">
+      <button class="btn" id="tPrev">← Précédente</button>
+      <button class="btn" id="tNext">Suivante →</button>
+    </div>
+    <div class="score" id="tScore"></div>
+    <p class="hint">Le trou demande un mot d'une classe précise. Trouve un mot qui convient, puis compare avec celui de l'auteur.</p>
+  </section>
+
+  <section id="aide" hidden>
+    <h2>Comment reconnaître chaque classe</h2>
+    <p class="lead">Les manipulations à faire quand on hésite. Les classes « variables » changent de forme (genre, nombre, personne, temps).</p>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section id="tout" hidden>
+    <h2>Toutes les cartes</h2>
+    <p class="lead">Pratique pour projeter, pour choisir des cartes à distribuer en équipes ou pour piocher des exemples pour l'histoire trouée.</p>
+    <div class="all" id="all"></div>
+  </section>
+
+  <p class="note">Toutes les citations viennent d'œuvres du domaine public (XVIIe au début du XXe siècle). Analyse selon la grammaire nouvelle : le mot est classé d'après son rôle dans <em>cette</em> phrase — un même mot peut changer de classe ailleurs.</p>
+</div>
+</main>
+
+<script>
+{
+const CL={
+ nom:{n:"Nom",c:"#2f6fd6",v:1,d:"Désigne une personne, un animal, une chose, une idée. Il est précédé d'un déterminant et on peut y ajouter un adjectif.",t:"Test : mettre un déterminant devant (le, un, ce…).",x:"la galère, ton vol, ma sœur"},
+ determinant:{n:"Déterminant",c:"#7a4fd1",v:1,d:"Petit mot qui se place devant le nom et l'annonce. Il en donne le genre et le nombre.",t:"Test : le remplacer par un autre déterminant (le, un, ce, mon).",x:"un roc, cette galère, notre jardin"},
+ adjectif:{n:"Adjectif",c:"#d9771f",v:1,d:"Décrit ou précise le nom et s'accorde avec lui en genre et en nombre.",t:"Test : ajouter « très » devant, ou le remplacer par un autre adjectif.",x:"de grands bras, heures propices"},
+ pronom:{n:"Pronom",c:"#0f9494",v:1,d:"Remplace un nom ou un groupe nominal, ou désigne une personne qui parle ou à qui l'on parle.",t:"Test : peut-on le remplacer par un groupe nominal ? Est-il sujet du verbe ?",x:"tu, on, rien, celui, que (relatif)"},
+ verbe:{n:"Verbe",c:"#d33a3a",v:1,d:"Exprime une action ou un état. C'est le seul mot qui se conjugue (personne, temps, mode).",t:"Test : l'encadrer par ne… pas, ou le conjuguer à un autre temps.",x:"courir, je hais, je romps, travaillez"},
+ adverbe:{n:"Adverbe",c:"#b8358a",v:0,d:"Mot invariable qui précise un verbe, un adjectif ou un autre adverbe (quand ? comment ? combien ?).",t:"Test : souvent on peut l'effacer ou le remplacer par un autre adverbe.",x:"toujours, souvent, demain, clairement"},
+ preposition:{n:"Préposition",c:"#557a17",v:0,d:"Mot invariable qui introduit un complément (souvent un groupe nominal).",t:"Test : on ne peut pas l'effacer seule ; on peut la remplacer par une autre préposition.",x:"sur, sans, pour, avec, sous"},
+ conjonction:{n:"Conjonction",c:"#8a5a2b",v:0,d:"Mot invariable qui relie. Coordination : mais, ou, et, donc, or, ni, car. Subordination : quand, comme, que, parce que…",t:"Test : relie-t-il deux mots ou deux phrases ?",x:"et, mais, quand, comme"},
+ interjection:{n:"Interjection",c:"#b48a00",v:0,d:"Mot invariable qui exprime une émotion ou interpelle. Souvent suivi d'un point d'exclamation.",t:"Test : il peut former une phrase à lui seul.",x:"Ah !, Ô, Hélas !"}
+};
+const LF="Jean de La Fontaine, ",PE="Charles Perrault, ";
+const D=[
+["[[Rien]] ne sert de courir ; il faut partir à point.",LF+"« Le Lièvre et la Tortue », Fables (1668)","pronom",2,"« Rien » est le sujet du verbe « sert » : il prend la place d'un groupe nominal. C'est un pronom indéfini, comme personne, quelqu'un ou tout."],
+["Rien ne sert de [[courir]] ; il faut partir à point.",LF+"« Le Lièvre et la Tortue », Fables (1668)","verbe",1,"On peut le conjuguer : je cours, tu cours, nous courons. Ici, il est à l'infinitif, après la préposition « de »."],
+["Maître Corbeau, [[sur]] un arbre perché, / Tenait en son bec un fromage.",LF+"« Le Corbeau et le Renard », Fables (1668)","preposition",1,"Mot invariable qui introduit le complément « un arbre » et indique le lieu. Remplaçable par une autre préposition : dans un arbre, sous un arbre."],
+["Maître Corbeau, sur un arbre perché, / Tenait en [[son]] bec un fromage.",LF+"« Le Corbeau et le Renard », Fables (1668)","determinant",1,"Il se place devant le nom « bec » et peut être remplacé par un autre déterminant : le bec, ce bec. C'est un déterminant possessif."],
+["La raison du plus fort est [[toujours]] la meilleure.",LF+"« Le Loup et l'Agneau », Fables (1668)","adverbe",1,"Mot invariable qui précise le verbe (quand ?). On peut l'effacer ou le remplacer par un autre adverbe : souvent, parfois."],
+["La Cigale, ayant chanté / Tout l'été, / Se trouva [[fort]] dépourvue / Quand la bise fut venue.",LF+"« La Cigale et la Fourmi », Fables (1668)","adverbe",3,"Piège ! Ici, « fort » ne veut pas dire « musclé » : il veut dire « très ». Remplace-le par « très » : très dépourvue. Il précise l'adjectif et il est invariable."],
+["La Cigale, ayant chanté / Tout l'été, / Se trouva fort dépourvue / [[Quand]] la bise fut venue.",LF+"« La Cigale et la Fourmi », Fables (1668)","conjonction",2,"« Quand » relie deux phrases : il introduit une subordonnée (« la bise fut venue ») qui dit à quel moment. C'est une conjonction de subordination."],
+["La Cigale, ayant chanté / Tout l'été, / Se trouva fort [[dépourvue]] / Quand la bise fut venue.",LF+"« La Cigale et la Fourmi », Fables (1668)","adjectif",2,"Il décrit « la Cigale » et s'accorde avec elle : féminin singulier, d'où le -e. Il accepte « très » : très dépourvue (= sans rien à manger)."],
+["Ma mère-grand, que vous avez de [[grands]] bras !",PE+"« Le Petit Chaperon rouge », Contes (1697)","adjectif",1,"Il décrit le nom « bras » et s'accorde avec lui (masculin pluriel). On peut ajouter « très » : de très grands bras."],
+["Tire la [[chevillette]], la bobinette cherra.",PE+"« Le Petit Chaperon rouge », Contes (1697)","nom",2,"Même sans connaître ce mot, on le reconnaît : il suit le déterminant « la » et on pourrait y ajouter un adjectif (la petite chevillette). C'est un nom : une petite cheville qui ouvre le loquet."],
+["Anne, ma [[sœur]] Anne, ne vois-tu rien venir ?",PE+"« La Barbe bleue », Contes (1697)","nom",1,"Il suit le déterminant « ma » et désigne une personne. On peut y ajouter un adjectif : ma chère sœur."],
+["Anne, ma sœur Anne, ne vois-[[tu]] rien venir ?",PE+"« La Barbe bleue », Contes (1697)","pronom",1,"Il désigne la personne à qui l'on parle (Anne) et il est le sujet de « vois ». C'est un pronom personnel, placé après le verbe parce que la phrase est interrogative."],
+["Je ne vois rien que le soleil qui poudroie, [[et]] l'herbe qui verdoie.",PE+"« La Barbe bleue », Contes (1697)","conjonction",1,"« Et » unit deux groupes de même fonction (le soleil… / l'herbe…). C'est une conjonction de coordination : mais, ou, et, donc, or, ni, car."],
+["Va, je ne te [[hais]] point.","Pierre Corneille, Le Cid (1637)","verbe",2,"Il est encadré par la négation « ne… point » et se conjugue : je hais, nous haïssons. C'est le verbe « haïr » au présent. (Chimène veut dire qu'elle l'aime encore !)"],
+["À vaincre [[sans]] péril, on triomphe sans gloire.","Pierre Corneille, Le Cid (1637)","preposition",2,"Invariable, il introduit un complément (« péril »). Remplaçable par une autre préposition : avec péril. Si on l'efface, la phrase n'a plus de sens."],
+["À vaincre sans péril, [[on]] triomphe sans gloire.","Pierre Corneille, Le Cid (1637)","pronom",2,"« On » est le sujet de « triomphe » ; on peut le remplacer par « il » ou « quelqu'un ». C'est un pronom indéfini."],
+["C'est [[un]] roc !… c'est un pic !… c'est un cap !","Edmond Rostand, Cyrano de Bergerac (1897)","determinant",1,"Il annonce le nom « roc ». Remplaçable par un autre déterminant : ce roc, le roc. C'est un déterminant (article indéfini). Cyrano parle… de son nez !"],
+["Ah ! non ! c'est un peu [[court]], jeune homme !","Edmond Rostand, Cyrano de Bergerac (1897)","adjectif",3,"Piège : ce n'est pas le verbe « courir » ! « Court » est le contraire de « long ». On peut le remplacer par un autre adjectif : c'est un peu faible, un peu simple."],
+["[[Ah]] ! non ! c'est un peu court, jeune homme !","Edmond Rostand, Cyrano de Bergerac (1897)","interjection",1,"Mot invariable qui exprime une émotion, suivi d'un point d'exclamation. Il forme une petite phrase à lui seul."],
+["Il faut manger [[pour]] vivre, et non pas vivre pour manger.","Molière, L'Avare (1668)","preposition",2,"Invariable, il introduit un complément de but (« vivre »). On ne peut pas l'effacer : « Il faut manger vivre » ne veut rien dire."],
+["Que diable allait-il faire dans [[cette]] galère ?","Molière, Les Fourberies de Scapin (1671)","determinant",1,"Il se place devant le nom « galère » et le montre. Remplaçable par « la » ou « une ». C'est un déterminant démonstratif."],
+["Que diable allait-il faire dans cette [[galère]] ?","Molière, Les Fourberies de Scapin (1671)","nom",1,"Il suit le déterminant « cette » et on peut y ajouter un adjectif : cette vieille galère. C'est un nom (un grand bateau à rames)."],
+["Ce que l'on conçoit bien s'énonce [[clairement]].","Nicolas Boileau, L'Art poétique (1674)","adverbe",1,"Mot invariable en -ment qui dit comment. On peut l'effacer ou le remplacer : s'énonce facilement."],
+["Le cœur a ses raisons [[que]] la raison ne connaît point.","Blaise Pascal, Pensées (1670)","pronom",3,"« Que » reprend le nom « raisons » au début de la subordonnée : la raison ne connaît point ces raisons. Quand il reprend un mot (son antécédent), « que » est un pronom relatif."],
+["L'homme n'est qu'un roseau, le plus faible de la nature ; [[mais]] c'est un roseau pensant.","Blaise Pascal, Pensées (1670)","conjonction",1,"Il relie deux phrases en marquant une opposition. C'est une conjonction de coordination (mais, ou, et, donc, or, ni, car)."],
+["[[Ô]] temps ! suspends ton vol, et vous, heures propices ! / Suspendez votre cours !","Alphonse de Lamartine, « Le Lac », Méditations poétiques (1820)","interjection",2,"« Ô » sert à appeler quelqu'un ou quelque chose (ici, le temps) avec émotion. Il est invariable et n'a pas de fonction dans la phrase."],
+["Ô temps ! suspends ton [[vol]], et vous, heures propices ! / Suspendez votre cours !","Alphonse de Lamartine, « Le Lac », Méditations poétiques (1820)","nom",2,"Piège : ce n'est pas le verbe « voler » ! Il suit le déterminant « ton » et accepte un adjectif : ton vol rapide. C'est un nom."],
+["Ô temps ! suspends ton vol, et vous, heures [[propices]] ! / Suspendez votre cours !","Alphonse de Lamartine, « Le Lac », Méditations poétiques (1820)","adjectif",3,"Il décrit le nom « heures » et s'accorde avec lui (pluriel, d'où le -s). Remplaçable par un autre adjectif : heures heureuses. (« Propice » veut dire « favorable ».)"],
+["Il faut cultiver [[notre]] jardin.","Voltaire, Candide (1759)","determinant",1,"Il se place devant le nom « jardin » et peut être remplacé par « le » ou « ce ». C'est un déterminant possessif."],
+["On a [[souvent]] besoin d'un plus petit que soi.",LF+"« Le Lion et le Rat », Fables (1668)","adverbe",1,"Invariable, il précise le verbe (à quelle fréquence ?). On peut l'effacer : On a besoin d'un plus petit que soi."],
+["Je plie, et ne [[romps]] pas.",LF+"« Le Chêne et le Roseau », Fables (1668)","verbe",2,"Encadré par « ne… pas », il se conjugue : je romps, nous rompons. C'est le verbe « rompre » (se casser) au présent."],
+["[[Travaillez]], prenez de la peine : / C'est le fonds qui manque le moins.",LF+"« Le Laboureur et ses enfants », Fables (1668)","verbe",1,"Il donne un conseil ou un ordre et se conjugue : travaille, travaillons, travaillez. C'est un verbe à l'impératif."],
+["M. Seguin n'avait jamais eu de bonheur [[avec]] ses chèvres.","Alphonse Daudet, « La Chèvre de M. Seguin », Lettres de mon moulin (1869)","preposition",1,"Invariable, il introduit le complément « ses chèvres ». Remplaçable par une autre préposition : sans ses chèvres, pour ses chèvres."],
+["[[Demain]], dès l'aube, à l'heure où blanchit la campagne, / Je partirai.","Victor Hugo, « Demain, dès l'aube… », Les Contemplations (1856)","adverbe",2,"Il dit quand l'action aura lieu et il est invariable. On peut le déplacer ou le remplacer par un autre adverbe : Bientôt, je partirai."],
+["Il pleure dans mon cœur / [[Comme]] il pleut sur la ville.","Paul Verlaine, Romances sans paroles (1874)","conjonction",3,"« Comme » introduit une subordonnée (« il pleut sur la ville ») qui exprime une comparaison. C'est une conjonction de subordination."],
+["[[Il]] pleure dans mon cœur / Comme il pleut sur la ville.","Paul Verlaine, Romances sans paroles (1874)","pronom",3,"Pronom sujet un peu spécial : il ne remplace personne ! On dit qu'il est impersonnel, comme dans « il pleut » ou « il faut »."],
+["[[Sous]] le pont Mirabeau coule la Seine","Guillaume Apollinaire, « Le Pont Mirabeau », Alcools (1913)","preposition",1,"Il introduit le complément « le pont Mirabeau » et indique le lieu. Remplaçable : sur le pont, près du pont."],
+["Apprenez que tout [[flatteur]] / Vit aux dépens de celui qui l'écoute.",LF+"« Le Corbeau et le Renard », Fables (1668)","nom",3,"Ici, « flatteur » suit le déterminant « tout » (= chaque) et il est le sujet de « vit » : c'est un nom (une personne qui flatte). Ailleurs, il peut être adjectif : un mot flatteur."],
+["Apprenez que tout flatteur / Vit aux dépens de [[celui]] qui l'écoute.",LF+"« Le Corbeau et le Renard », Fables (1668)","pronom",2,"Il remplace « la personne » : vit aux dépens de la personne qui l'écoute. C'est un pronom démonstratif (celui, celle, ceux, celles)."]
+].map((r,i)=>({id:i,s:r[0],src:r[1],k:r[2],lv:r[3],e:r[4]}));
+
+const $=q=>document.querySelector(q);
+const esc=t=>t.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const hl=s=>esc(s).replace(/\[\[(.+?)\]\]/,"<mark>$1</mark>").replace(/ \/ /g,"<br>");
+const word=s=>s.match(/\[\[(.+?)\]\]/)[1];
+const stars=n=>"★".repeat(n);
+
+let view="cartes",deck=[],pos=0,flipped=false,answered=null,score={ok:0,tot:0,streak:0,best:0};
+
+$("#fCl").innerHTML='<option value="">Toutes</option>'+Object.entries(CL).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("");
+
+function build(shuffle){
+  const k=$("#fCl").value,lv=+$("#fLv").value;
+  deck=D.filter(c=>(!k||c.k===k)&&(!lv||c.lv===lv));
+  if(shuffle)for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  pos=0;render();
+}
+function render(){
+  const f=$("#flip");
+  if(!deck.length){f.innerHTML='<div class="face" style="--c:var(--line)"><p class="q">Aucune carte pour ce choix.</p><p class="ask">Change la classe ou le niveau.</p></div>';$("#count").textContent="0 carte";$("#choices").innerHTML="";return}
+  const c=deck[pos],K=CL[c.k],w=word(c.s);
+  flipped=false;answered=null;f.classList.remove("on");
+  const front=view==="defi"?"--c:var(--line)":`--c:var(--line)`;
+  f.innerHTML=`<div class="face" style="${front}">
+    <span class="corner">${stars(c.lv)}</span><span class="corner r">Carte ${c.id+1}</span>
+    <p class="q">${hl(c.s)}</p><p class="src">${esc(c.src)}</p>
+    <p class="ask">Quelle est la classe du mot « ${esc(w)} » ?</p></div>
+  <div class="face back" style="--c:${K.c}">
+    <span class="corner">${stars(c.lv)}</span><span class="corner r">Carte ${c.id+1}</span>
+    <p class="verdict" id="verdict"></p>
+    <span class="badge"><i></i>« ${esc(w)} » : ${K.n.toLowerCase()}</span>
+    <p class="sub">${K.v?"Classe variable":"Classe invariable"}</p>
+    <p class="expl">${esc(c.e)}</p>
+    <p class="echo">${hl(c.s)}</p></div>`;
+  $("#count").textContent=`Carte ${pos+1} sur ${deck.length}`;
+  $("#turn").hidden=view==="defi";
+  if(view==="defi")$("#choices").innerHTML=Object.entries(CL).map(([k,v])=>`<button data-k="${k}" style="--c:${v.c}"><i></i>${v.n}</button>`).join("");
+}
+function turn(){if(!deck.length)return;if(view==="defi"&&!answered)return;flipped=!flipped;$("#flip").classList.toggle("on",flipped)}
+function go(d){if(!deck.length)return;pos=(pos+d+deck.length)%deck.length;render()}
+function answer(k){
+  if(answered)return;const c=deck[pos],ok=k===c.k;answered=k;
+  score.tot++;if(ok){score.ok++;score.streak++;score.best=Math.max(score.best,score.streak)}else score.streak=0;
+  document.querySelectorAll("#choices button").forEach(b=>{b.disabled=true;if(b.dataset.k===c.k)b.classList.add("good");else if(b.dataset.k===k)b.classList.add("bad")});
+  $("#verdict").textContent=ok?"Bravo, c'est juste !":"Pas tout à fait… tu avais choisi : "+CL[k].n.toLowerCase()+".";
+  $("#verdict").style.color=ok?"#2f8a3b":"#c4362b";
+  flipped=true;$("#flip").classList.add("on");showScore();
+}
+function showScore(){
+  const s=$("#score");s.hidden=view!=="defi";
+  s.innerHTML=`<span>Score <b>${score.ok} / ${score.tot}</b></span><span>Série <b>${score.streak}</b></span><span>Meilleure série <b>${score.best}</b></span><button class="btn" id="reset">Remettre à zéro</button>`;
+}
+function setView(v){
+  view=v;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
+  $("#play").hidden=!(v==="cartes"||v==="defi");$("#aide").hidden=v!=="aide";$("#tout").hidden=v!=="tout";$("#trou").hidden=v!=="trou";
+  if(v==="trou")tRender();
+  $("#choices").hidden=v!=="defi";$("#hint").textContent=v==="defi"?"Choisis une classe : la carte se retourne pour t'expliquer la réponse.":"Clique sur la carte ou appuie sur Espace pour la retourner. Flèches ← → pour changer de carte.";
+  if(v==="cartes"||v==="defi"){render();showScore()}
+}
+
+$("#legend").innerHTML=Object.values(CL).map(v=>`<div class="leg" style="--c:${v.c}"><h3>${v.n}</h3><span class="inv">${v.v?"variable":"invariable"}</span><p>${v.d}</p><p><strong>${v.t}</strong></p><p class="ex">${v.x}</p></div>`).join("");
+$("#all").innerHTML=D.map(c=>{const K=CL[c.k];return `<div class="mini" style="--c:${K.c}"><p class="q">${hl(c.s)}</p><p class="src">${esc(c.src)} · ${stars(c.lv)}</p><details><summary>Réponse</summary><p><b>${K.n}</b> — ${esc(c.e)}</p></details></div>`}).join("");
+
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
+$("#flip").addEventListener("click",turn);
+$("#turn").addEventListener("click",turn);
+$("#prev").addEventListener("click",()=>go(-1));
+$("#next").addEventListener("click",()=>go(1));
+$("#mix").addEventListener("click",()=>build(true));
+$("#fCl").addEventListener("change",()=>build(false));
+$("#fLv").addEventListener("change",()=>build(false));
+$("#choices").addEventListener("click",e=>{const b=e.target.closest("button");if(b)answer(b.dataset.k)});
+$("#score").addEventListener("click",e=>{if(e.target.id==="reset"){score={ok:0,tot:0,streak:0,best:0};showScore()}});
+document.addEventListener("keydown",e=>{
+  if($("#play").hidden||e.target.tagName==="SELECT")return;
+  if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);
+  else if(e.key===" "&&(e.target===document.body||e.target.id==="flip")){e.preventDefault();turn()}
+});
+build(false);
+
+/* ---------- Phrase trouée ---------- */
+// id de carte : [autres mots possibles de la même classe, pièges "mot|classe"]
+const T={
+1:["se presser|galoper|foncer","vite|adverbe;course|nom;rapide|adjectif"],
+2:["dans|sous","très|adverbe;grand|adjectif;et|conjonction"],
+3:["le|ce","lui|pronom;gros|adjectif;en|preposition"],
+4:["souvent|parfois|rarement","lui|pronom;et|conjonction;grande|adjectif"],
+5:["très|bien|assez","pauvre|adjectif;elle|pronom;avec|preposition"],
+6:["Lorsque|Dès que","Puis|adverbe;Pendant|preposition;Alors|adverbe"],
+7:["affamée|démunie|malheureuse","vite|adverbe;pauvrement|adverbe;faim|nom"],
+8:["longs|gros|immenses","beaucoup|adverbe;très|adverbe;avec|preposition"],
+9:["poignée|ficelle|porte","vite|adverbe;petite|adjectif;doucement|adverbe"],
+10:["amie|cousine|voisine","chère|adjectif;elle|pronom;très|adverbe"],
+12:["ou|mais","avec|preposition;puis|adverbe;aussi|adverbe"],
+13:["quitte|blâme|oublie","colère|nom;méchante|adjectif;vraiment|adverbe"],
+14:["avec","peu|adverbe;grand|adjectif;et|conjonction"],
+15:["il|chacun|l'on","vite|adverbe;le|determinant;fier|adjectif"],
+16:["le|ce","très|adverbe;grand|adjectif;il|pronom"],
+17:["simple|faible|léger","vite|adverbe;rien|pronom;nez|nom"],
+18:["Oh|Hélas|Eh","Très|adverbe;Mais|conjonction;Moi|pronom"],
+19:["afin de","puis|adverbe;et|conjonction;bien|adverbe"],
+20:["la|une|sa","elle|pronom;grande|adjectif;vers|preposition"],
+21:["histoire|aventure|barque","vieille|adjectif;loin|adverbe;elle|pronom"],
+22:["facilement|simplement|aisément","clair|adjectif;clarté|nom;et|conjonction"],
+24:["et|or","pourtant|adverbe;avec|preposition;lui|pronom"],
+25:["Oh","Le|determinant;Beau|adjectif;Vite|adverbe"],
+26:["course|chemin|élan","voler|verbe;vite|adverbe;rapide|adjectif"],
+27:["heureuses|douces|belles","bonheur|nom;doucement|adverbe;passez|verbe"],
+28:["votre|son|le","nous|pronom;beau|adjectif;dans|preposition"],
+29:["parfois|toujours|rarement","grand|adjectif;lui|pronom;avec|preposition"],
+30:["casse|tombe|cède","rien|pronom;fort|adjectif;branche|nom"],
+31:["Peinez|Labourez|Persévérez","Travail|nom;Courageux|adjectif;Toujours|adverbe"],
+32:["pour|sans","et|conjonction;aussi|adverbe;eux|pronom"],
+33:["Bientôt|Ensuite|Alors","Matin|nom;Pendant|preposition;Joyeux|adjectif"],
+34:["Quand|Lorsque|Parce qu'","Pendant|preposition;Aussi|adverbe;Puis|adverbe"],
+36:["Sur|Près du|Derrière","Calme|adjectif;Doucement|adverbe;Elle|pronom"],
+37:["menteur|hypocrite|beau parleur","flatte|verbe;toujours|adverbe;gentil|adjectif"]
+};
+const TD=D.filter(c=>T[c.id]).map(c=>({...c,alt:T[c.id][0].split("|"),dis:T[c.id][1].split(";").map(x=>{const[w,k]=x.split("|");return{w,k}})}));
+const un=k=>(["preposition","conjonction","interjection"].includes(k)?"une ":"un ")+CL[k].n.toLowerCase();
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let tDeck=[],tPos=0,tDone=false,tSc={ok:0,tot:0};
+$("#tCl").innerHTML='<option value="">Toutes</option>'+Object.entries(CL).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("");
+const gapS=(s,fill)=>esc(s).replace(/\[\[(.+?)\]\]/,fill).replace(/ \/ /g,"<br>");
+function tBuild(mix){const k=$("#tCl").value;tDeck=TD.filter(c=>!k||c.k===k);if(mix)tDeck=shuf(tDeck);tPos=0;tRender()}
+function tRender(){
+  const el=$("#tCard");tDone=false;
+  if(!tDeck.length){el.innerHTML='<p class="q">Aucune carte pour cette classe.</p>';$("#tCount").textContent="0 carte";return}
+  const c=tDeck[tPos],K=CL[c.k];el.style.setProperty("--c",K.c);
+  const mode=$("#tMode").value;
+  let ctl=mode==="choix"
+    ? `<div class="opts" id="tOpts">${shuf([{w:word(c.s),k:c.k},...c.dis]).map(o=>`<button data-w="${esc(o.w)}" data-k="${o.k}">${esc(o.w)}</button>`).join("")}</div>`
+    : `<form class="row" id="tForm"><input id="tIn" autocomplete="off" placeholder="Écris ton mot ici" aria-label="Ton mot"><button class="btn main">Vérifier</button></form>`;
+  el.innerHTML=`<span class="corner">${stars(c.lv)}</span><span class="corner r">Carte ${c.id+1}</span>
+    <span class="tag">Il manque : ${K.n.toLowerCase()}</span>
+    <p class="q">${gapS(c.s,'<span class="gap">?</span>')}</p><p class="src">${esc(c.src)}</p>${ctl}<div id="tRes"></div>`;
+  $("#tCount").textContent=`Carte ${tPos+1} sur ${tDeck.length}`;tShow();
+}
+function tReveal(extra){
+  const c=tDeck[tPos],K=CL[c.k],w=word(c.s);
+  $("#tRes").innerHTML=`<div class="res">${extra}
+    <p class="q">${gapS(c.s,`<mark style="background:none;color:${K.c}">${esc(w)}</mark>`)}</p>
+    <p><strong>Le mot de l'auteur :</strong> « ${esc(w)} ». <strong>Ça marche aussi :</strong> ${c.alt.map(a=>"« "+esc(a)+" »").join(", ")}.</p>
+    <p><strong>Pour vérifier ton mot :</strong> ${esc(K.t.replace(/^Test : /,""))}</p></div>`;
+}
+function tShow(){$("#tScore").innerHTML=`<span>Score <b>${tSc.ok} / ${tSc.tot}</b></span><button class="btn" id="tReset">Remettre à zéro</button>`}
+$("#tCard").addEventListener("submit",e=>{
+  e.preventDefault();if(tDone)return;const v=$("#tIn").value.trim();if(!v){$("#tIn").focus();return}
+  tDone=true;$("#tIn").disabled=true;
+  const c=tDeck[tPos],K=CL[c.k];
+  tReveal(`<p class="q">${gapS(c.s,`<mark>${esc(v)}</mark>`)}</p><p>Ta phrase se lit bien et ton mot est bien ${un(c.k)} ?</p>
+    <div class="row" id="tSelf"><button class="btn" data-ok="1">Oui, mon mot convient</button><button class="btn" data-ok="0">Non, à revoir</button></div><p></p>`);
+});
+$("#tCard").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.closest("#tSelf")){tSc.tot++;if(b.dataset.ok==="1")tSc.ok++;b.parentNode.querySelectorAll("button").forEach(x=>x.disabled=true);tShow();return}
+  if(b.closest("#tOpts")&&!tDone){
+    tDone=true;const c=tDeck[tPos],ok=b.dataset.k===c.k;tSc.tot++;if(ok)tSc.ok++;
+    b.parentNode.querySelectorAll("button").forEach(x=>{x.disabled=true;if(x.dataset.k===c.k)x.classList.add("good")});
+    if(!ok)b.classList.add("bad");
+    tReveal(ok?`<p class="verdict" style="color:#2f8a3b">Bravo, c'est juste !</p>`
+      :`<p class="verdict" style="color:#c4362b">Pas tout à fait : « ${esc(b.dataset.w)} » est ${un(b.dataset.k)}. Il fallait ${un(c.k)}.</p>`);
+    tShow();
+  }
+});
+$("#tScore").addEventListener("click",e=>{if(e.target.id==="tReset"){tSc={ok:0,tot:0};tShow()}});
+$("#tCl").addEventListener("change",()=>tBuild(false));
+$("#tMode").addEventListener("change",tRender);
+$("#tMix").addEventListener("click",()=>tBuild(true));
+$("#tPrev").addEventListener("click",()=>{if(tDeck.length){tPos=(tPos-1+tDeck.length)%tDeck.length;tRender()}});
+$("#tNext").addEventListener("click",()=>{if(tDeck.length){tPos=(tPos+1)%tDeck.length;tRender()}});
+tBuild(false);
+}
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
