@@ -1,0 +1,245 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Temps">
+<meta name="theme-color" content="#0E2A47">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+</head><body>
+<title>Le jeu des temps</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: classroom game, bright and loud
+   IDEA a real deck of game-show challenge cards dealt on a winter-night table
+   PICTURE the drawn card itself, large, flipping to reveal the answer
+   COLOUR night blue ground, white cards, sky blue verb, yellow challenge, pink curse, green bonus
+   TYPE Anton display + Rubik text
+   LAYOUT title and team scores across the top, the card centred, actions under it; phone stacks */
+:root{color-scheme:dark;--sky:#0E2A47;--sky2:#163D66;--ink:#111827;--muted:#B9CBE0;--verbe:#3AA0FF;--defi:#FFD23F;--mal:#F0508A;--bonus:#33C27F}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--sky);color:#fff}
+body{margin:0;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(38px,6vw,56px);line-height:1;margin:0;letter-spacing:.01em}
+.sub{margin:6px 0 0;color:var(--muted)}
+.teams{display:flex;gap:10px;flex-wrap:wrap}
+.team{background:var(--sky2);border:3px solid transparent;border-radius:16px;padding:6px 8px 6px 12px;display:flex;align-items:center;gap:6px}
+.team.on{border-color:var(--defi)}
+.team input{background:transparent;border:0;border-bottom:1.5px dashed #5E7FA3;color:#fff;font:500 16px Rubik,sans-serif;width:7em;padding:2px 0}
+.team .sc{font-family:Anton,Impact,sans-serif;font-size:32px;width:1.6em;text-align:center;font-variant-numeric:tabular-nums}
+.sm{width:40px;height:40px;border-radius:10px;border:2px solid #5E7FA3;background:transparent;color:#fff;font:700 20px Rubik,sans-serif;cursor:pointer}
+.sm:hover{background:#21507F}
+.turn{text-align:center;margin:28px 0 14px;color:var(--muted);font-size:17px}
+.turn b{color:#fff}
+.stage{position:relative;width:min(380px,100%);aspect-ratio:3/4;margin:0 auto;perspective:1400px}
+.stage::before,.stage::after{content:"";position:absolute;inset:0;border:4px solid var(--ink);border-radius:22px;background:repeating-linear-gradient(45deg,#1C4A78 0 14px,#163D66 14px 28px)}
+.stage::before{transform:rotate(-5deg) translate(-10px,6px)}
+.stage::after{transform:rotate(3deg) translate(8px,4px)}
+.card{position:absolute;inset:0;z-index:1;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.3,1)}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:22px;background:#fff;color:var(--ink);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.35)}
+.back{transform:rotateY(180deg)}
+.hd{background:var(--c);border-bottom:4px solid var(--ink);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cat{font-family:Anton,Impact,sans-serif;font-size:30px;text-transform:uppercase;line-height:1}
+.chip{background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.cs{background:var(--mal);border-bottom:3px solid var(--ink);padding:6px 14px;font-weight:700;font-size:14px}
+.bd{flex:1;padding:18px 22px;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+.ind{font-weight:700;font-size:19px;color:#1C5FA8}
+.inf{font-family:Anton,Impact,sans-serif;font-size:clamp(40px,12vw,58px);line-height:1.05}
+.q{font-size:19px;line-height:1.45}
+.ttl{font-family:Anton,Impact,sans-serif;font-size:clamp(30px,9vw,40px);line-height:1.05}
+.blank{display:inline-block;width:5em;border-bottom:3px solid var(--ink);margin:0 .2em;vertical-align:-2px}
+.ans{font-family:Anton,Impact,sans-serif;font-size:clamp(28px,8.5vw,40px);line-height:1.1}
+mark{background:var(--defi);color:var(--ink);padding:0 .15em;border-radius:4px}
+.note{font-size:15px;line-height:1.45;color:#1F2937;background:#EEF3F9;border-radius:12px;padding:10px 12px;text-align:left}
+.ft{padding:8px 16px;border-top:2px dashed #C9D1DB;font-size:13px;display:flex;justify-content:space-between;color:#4B5563}
+.tbar{height:8px;background:var(--c);transform-origin:left;border-top:2px solid var(--ink)}
+.cover{background:repeating-linear-gradient(45deg,#1C4A78 0 14px,#163D66 14px 28px);color:#fff;align-items:center;justify-content:center;gap:16px;cursor:pointer;font:inherit;text-align:center;padding:20px}
+.cover .qm{width:120px;height:120px;border-radius:50%;background:var(--defi);border:4px solid var(--ink);color:var(--ink);font:400 76px/112px Anton,Impact,sans-serif}
+.cover span{font:400 28px Anton,Impact,sans-serif;letter-spacing:.02em}
+.cover:hover .qm{transform:rotate(-8deg)}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px;min-height:56px}
+.btn{font:700 17px Rubik,sans-serif;padding:12px 22px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);min-height:50px;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible,.sm:focus-visible,.cover:focus-visible{outline:3px solid var(--defi);outline-offset:3px}
+.go{background:var(--defi)}.ok{background:var(--bonus)}.no{background:var(--mal)}
+details{margin:40px auto 0;max-width:720px;background:var(--sky2);border-radius:16px;padding:4px 18px}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:18px;padding:4px 0 18px}
+.set fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.set legend{font-weight:700;margin-bottom:6px;color:var(--muted);font-size:14px}
+.set label{display:flex;gap:10px;align-items:center}
+.set input[type=checkbox]{width:20px;height:20px;accent-color:var(--defi)}
+.set select{font:16px Rubik,sans-serif;padding:8px;border-radius:10px;border:2px solid #5E7FA3;background:var(--sky);color:#fff}
+.rules{max-width:720px;margin:18px auto 0;color:var(--muted);font-size:15px;text-align:center}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid var(--ink);margin-right:6px;vertical-align:-1px}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+
+<div class="wrap">
+<header>
+<div>
+<h1>Le jeu des temps</h1>
+<p class="sub">Tire une carte, conjugue le verbe, puis retourne la carte pour vérifier.</p>
+</div>
+<div class="teams" id="teams"></div>
+</header>
+
+<p class="turn" id="turn"></p>
+<div class="stage"><div class="card" id="card"></div></div>
+<div class="acts" id="acts"></div>
+
+<p class="rules">Carte verbe : 1 point. Défi : 2 points. Une malédiction frappe l’équipe suivante; un bonus aide l’équipe qui le tire.</p>
+<div class="legend"><span><i style="background:var(--verbe)"></i>Verbe</span><span><i style="background:var(--defi)"></i>Défi</span><span><i style="background:var(--mal)"></i>Malédiction</span><span><i style="background:var(--bonus)"></i>Bonus</span></div>
+
+<details id="settings">
+<summary>Réglages de la partie</summary>
+<div class="set">
+<fieldset><legend>Temps dans le paquet</legend>
+<label><input type="checkbox" id="t-pr"> Présent</label>
+<label><input type="checkbox" id="t-im"> Imparfait</label>
+<label><input type="checkbox" id="t-pc"> Passé composé</label>
+<label><input type="checkbox" id="t-fp"> Futur proche</label>
+</fieldset>
+<fieldset><legend>Difficulté</legend>
+<label><input type="checkbox" id="o-show"> Afficher le nom du temps</label>
+<label><input type="checkbox" id="o-spec"> Cartes spéciales</label>
+<label for="o-sec">Minuterie <select id="o-sec"><option value="0">Aucune</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option></select></label>
+</fieldset>
+<fieldset><legend>Équipes</legend>
+<label for="o-n">Nombre <select id="o-n"><option>2</option><option>3</option><option>4</option></select></label>
+<button class="btn" id="reset" type="button">Nouvelle partie</button>
+</fieldset>
+</div>
+</details>
+</div>
+
+<script>
+{
+const V=[
+{b:'être',a:'a',pp:'été',pr:['suis','es','est','sommes','êtes','sont'],c:'à la maison'},
+{b:'avoir',a:'a',pp:'eu',pr:['ai','as','a','avons','avez','ont'],c:'froid aux mains'},
+{b:'aller',a:'e',pr:['vais','vas','va','allons','allez','vont'],c:'au parc'},
+{b:'faire',a:'a',pp:'fait',pr:['fais','fais','fait','faisons','faites','font'],c:'un bonhomme de neige'},
+{b:'prendre',a:'a',pp:'pris',pr:['prends','prends','prend','prenons','prenez','prennent'],c:'l’autobus'},
+{b:'voir',a:'a',pp:'vu',pr:['vois','vois','voit','voyons','voyez','voient'],c:'les lumières de Noël'},
+{b:'venir',a:'e',pp:'venu',pr:['viens','viens','vient','venons','venez','viennent'],c:'au souper de Noël'},
+{b:'partir',a:'e',pp:'parti',pr:['pars','pars','part','partons','partez','partent'],c:'en vacances'},
+{b:'sortir',a:'e',pp:'sorti',pr:['sors','sors','sort','sortons','sortez','sortent'],c:'dans la neige'},
+{b:'mettre',a:'a',pp:'mis',pr:['mets','mets','met','mettons','mettez','mettent'],c:'un gros manteau'},
+{b:'lire',a:'a',pp:'lu',pr:['lis','lis','lit','lisons','lisez','lisent'],c:'un conte de Noël'},
+{b:'boire',a:'a',pp:'bu',pr:['bois','bois','boit','buvons','buvez','boivent'],c:'du chocolat chaud'},
+{b:'écrire',a:'a',pp:'écrit',pr:['écris','écris','écrit','écrivons','écrivez','écrivent'],c:'une carte de vœux'},
+{b:'ouvrir',a:'a',pp:'ouvert',pr:['ouvre','ouvres','ouvre','ouvrons','ouvrez','ouvrent'],c:'les cadeaux'},
+{b:'manger',a:'a',pr:['mange','manges','mange','mangeons','mangez','mangent'],c:'de la tourtière'},
+{b:'commencer',a:'a',pr:['commence','commences','commence','commençons','commencez','commencent'],c:'un casse-tête'},
+{b:'patiner',a:'a',c:'sur l’étang'},{b:'décorer',a:'a',c:'le sapin'},{b:'jouer',a:'a',c:'dans la neige'},
+{b:'glisser',a:'a',c:'en traîneau'},{b:'finir',a:'a',c:'les devoirs'},{b:'choisir',a:'a',c:'un cadeau'},
+{b:'attendre',a:'a',c:'le père Noël'},{b:'arriver',a:'e',c:'en retard'},{b:'tomber',a:'e',c:'sur la glace'},
+{b:'rester',a:'e',c:'à la maison'},{b:'monter',a:'e',c:'dans l’autobus'},{b:'entrer',a:'e',c:'dans le magasin'},
+{b:'descendre',a:'e',c:'de l’autobus'},
+{b:'lever',p:1,a:'e',pr:['lève','lèves','lève','levons','levez','lèvent'],c:'tôt'},
+{b:'habiller',p:1,a:'e',c:'chaudement'},{b:'coucher',p:1,a:'e',c:'tard'},
+{b:'amuser',p:1,a:'e',c:'au carnaval'},{b:'reposer',p:1,a:'e',c:'près du foyer'}];
+const S=[{t:'je',p:0},{t:'tu',p:1},{t:'il',p:2,g:'m'},{t:'elle',p:2,g:'f'},{t:'nous',p:3},{t:'vous',p:4},{t:'ils',p:5,g:'m'},{t:'elles',p:5,g:'f'},{t:'mon frère',p:2,g:'m'},{t:'ma sœur',p:2,g:'f'},{t:'les enfants',p:5,g:'m'},{t:'mes cousines',p:5,g:'f'},{t:'Scrooge',p:2,g:'m'}];
+const T={pr:{n:'Présent',i:['Maintenant,','Aujourd’hui,','En ce moment,']},im:{n:'Imparfait',i:['Chaque hiver,','Quand j’étais petit(e),','D’habitude,','Autrefois,','Tous les samedis,']},pc:{n:'Passé composé',i:['Hier soir,','Samedi dernier,','Soudain,','Ce matin,','Le 25 décembre dernier,']},fp:{n:'Futur proche',i:['Demain,','Ce soir,','La semaine prochaine,','Bientôt,']}};
+const PRO=['me','te','se','nous','vous','se'],AV=['ai','as','a','avons','avez','ont'],ET=['suis','es','est','sommes','êtes','sont'],AL=['vais','vas','va','allons','allez','vont'],EN=['ais','ais','ait','ions','iez','aient'];
+const VOW=/^[aeéèêiîoôuûâh]/i;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inf=v=>v.p?(VOW.test(v.b)?'s’'+v.b:'se '+v.b):v.b;
+function pres(v){if(v.pr)return v.pr;const b=v.b,r=b.slice(0,-2);if(b.endsWith('er'))return[r+'e',r+'es',r+'e',r+'ons',r+'ez',r+'ent'];if(b.endsWith('ir'))return[r+'is',r+'is',r+'it',r+'issons',r+'issez',r+'issent'];return[r+'s',r+'s',r,r+'ons',r+'ez',r+'ent']}
+function ppOf(v){if(v.pp)return v.pp;const b=v.b,r=b.slice(0,-2);return b.endsWith('er')?r+'é':b.endsWith('ir')?r+'i':r+'u'}
+function agree(s){if(s.t==='je'||s.t==='tu')return'(e)';if(s.t==='nous')return'(e)s';if(s.t==='vous')return'(e)(s)';return(s.g==='f'?'e':'')+(s.p===5?'s':'')}
+function join(w){let o='';w.forEach((x,i)=>{const n=w[i+1];if(n&&['je','me','te','se'].includes(x)&&VOW.test(n))o+=x[0]+'’';else o+=x+(n?' ':'')});return o}
+function imStem(v,p){let st=v.b==='être'?'ét':pres(v)[3].slice(0,-3);if(EN[p][0]==='i'){if(st.endsWith('ge'))st=st.slice(0,-1);if(st.endsWith('ç'))st=st.slice(0,-1)+'c'}return st}
+function conj(v,s,t){const p=s.p,w=[s.t],pro=v.p?[PRO[p]]:[];
+if(t==='pr')w.push(...pro,pres(v)[p]);
+if(t==='im')w.push(...pro,imStem(v,p)+EN[p]);
+if(t==='pc'){const e=v.p||v.a==='e';w.push(...pro,(e?ET:AV)[p],ppOf(v)+(e?agree(s):''))}
+if(t==='fp')w.push(AL[p],...pro,v.b);
+return join(w)}
+function note(v,s,t){const p=s.p;
+if(t==='pr')return'Présent de « '+inf(v)+' ».';
+if(t==='im')return v.b==='être'?'Radical irrégulier ét- + -'+EN[p]+'.':'Radical de « nous '+pres(v)[3]+' » + -'+EN[p]+'.';
+if(t==='pc'){if(v.p)return'Verbe pronominal : toujours avec être. Le participe s’accorde avec le sujet.';if(v.a==='e')return'Verbe de mouvement : avec être, le participe s’accorde avec le sujet.';return'Avec avoir : '+AV[p]+' + '+ppOf(v)+'. Pas d’accord avec le sujet.'}
+return'Aller au présent ('+AL[p]+') + infinitif.'}
+const DEFIS=[
+v=>({t:'Course contre la montre',q:'Conjugue « '+inf(v)+' » à l’imparfait avec je, nous et ils.',a:[S[0],S[4],S[6]].map(s=>conj(v,s,'im')).join(' · ')}),
+v=>({t:'Avoir ou être?',q:'Quel auxiliaire prend « '+inf(v)+' » au passé composé? Fais la phrase avec « elles ».',a:(v.p||v.a==='e'?'être':'avoir')+' : '+conj(v,S[7],'pc')}),
+v=>({t:'Mime',q:'Mime « '+inf(v)+' » sans parler. Ton équipe trouve le verbe, puis le dit au passé composé avec « il ».',a:conj(v,S[2],'pc')}),
+v=>({t:'Quatre temps',q:'Dis « nous + '+inf(v)+' » au présent, à l’imparfait, au passé composé et au futur proche.',a:['pr','im','pc','fp'].map(t=>conj(v,S[4],t)).join(' · ')}),
+()=>({t:'Décor et action',q:'Raconte ton dernier Noël en deux phrases : le décor à l’imparfait, puis une action au passé composé.',a:'Exemple : Il neigeait quand nous sommes arrivés chez ma tante.'})];
+const MALS=[{t:'Négatif',q:'Au prochain tour, la réponse doit être à la forme négative (ne… pas).'},{t:'Sablier',q:'Au prochain tour, l’équipe n’a que 10 secondes.',sec:10},{t:'Miroir',q:'Au prochain tour, mets le sujet au pluriel (je → nous, il → ils) avant de conjuguer.'},{t:'Chut!',q:'Au prochain tour, une seule personne de l’équipe peut répondre.'}];
+const BONS=[{t:'+2 points',q:'Ton équipe gagne 2 points tout de suite.',pts:2},{t:'Vol',q:'Prends 1 point à l’équipe de ton choix (avec les boutons − et +).'},{t:'Rejoue',q:'Ton équipe tire une autre carte tout de suite.',again:1}];
+
+let set={t:{pr:false,im:true,pc:true,fp:false},show:true,spec:true,sec:0,n:2};
+try{const s=JSON.parse(localStorage.getItem('jdt-set')||'null');if(s)set=Object.assign(set,s)}catch(e){}
+let st={teams:[{n:'Équipe A',s:4},{n:'Équipe B',s:3}],cur:0,drawn:7,curse:null};
+let card=null,flipped=false,timer=null;
+const $=id=>document.getElementById(id);
+
+function verbCard(v,s,t,ix){return{k:'verbe',v,s,t,ix:ix||pick(T[t].i)}}
+function draw(){const ts=Object.keys(set.t).filter(k=>set.t[k]);if(!ts.length){set.t.im=true;ts.push('im')}
+const r=Math.random();
+if(set.spec&&r<.15)card={k:'defi',...pick(DEFIS)(pick(V))};
+else if(set.spec&&r<.23)card={k:'mal',...pick(MALS)};
+else if(set.spec&&r<.30)card={k:'bonus',...pick(BONS)};
+else card=verbCard(pick(V),pick(S),pick(ts));
+card.curse=st.curse;st.curse=null;st.drawn++;flipped=false;startTimer();render()}
+function startTimer(){stopTimer();if(!card||card.k==='mal'||card.k==='bonus')return;const d=card.curse&&card.curse.sec?card.curse.sec:+set.sec;if(!d)return;const t0=Date.now();card.left=d;
+timer=setInterval(()=>{card.left=Math.max(0,d-(Date.now()-t0)/1000);const b=document.querySelector('.face.front .tbar');if(b)b.style.transform='scaleX('+(card.left/d)+')';const c=document.querySelector('.face.front .tl');if(c)c.textContent=card.left>0?Math.ceil(card.left)+' s':'Temps écoulé!';if(!card.left)stopTimer()},200)}
+function stopTimer(){if(timer)clearInterval(timer);timer=null}
+function next(again){stopTimer();card=null;flipped=false;if(!again)st.cur=(st.cur+1)%st.teams.length;save();render()}
+function score(i,d){st.teams[i].s=Math.max(0,st.teams[i].s+d);save();renderTeams()}
+
+const COL={verbe:'var(--verbe)',defi:'var(--defi)',mal:'var(--mal)',bonus:'var(--bonus)'};
+const CAT={verbe:'Verbe',defi:'Défi',mal:'Malédiction',bonus:'Bonus'};
+function faceHTML(side){const c=card,col=COL[c.k];
+const curse=c.curse?'<div class="cs">Malédiction active : '+esc(c.curse.t)+' — '+esc(c.curse.q.replace('Au prochain tour, ',''))+'</div>':'';
+const timed=c.left!=null&&side==='front'?'<div class="tbar"></div>':'';
+let chip='',body='';
+if(c.k==='verbe'){chip=side==='back'?'Réponse':(set.show?T[c.t].n:'Quel temps?');
+if(side==='front')body='<div class="ind">'+esc(c.ix)+'</div><div class="inf">'+esc(inf(c.v))+'</div><div class="q">'+esc(c.s.t)+' <span class="blank"></span> '+esc(c.v.c)+'.</div>';
+else{const a=conj(c.v,c.s,c.t);body='<div class="ans">'+esc(a)+'</div><div class="q">'+esc(c.ix)+' <mark>'+esc(a)+'</mark> '+esc(c.v.c)+'.</div><div class="note"><b>'+T[c.t].n+'.</b> '+esc(note(c.v,c.s,c.t))+'</div>'}}
+else if(c.k==='defi'){chip=side==='back'?'Réponse':'2 points';body=side==='front'?'<div class="ttl">'+esc(c.t)+'</div><div class="q">'+esc(c.q)+'</div>':'<div class="ttl">'+esc(c.t)+'</div><div class="ans" style="font-size:clamp(22px,6.5vw,30px)">'+esc(c.a)+'</div>'}
+else{chip=c.k==='mal'?'Pour l’équipe suivante':'Pour ton équipe';body='<div class="ttl">'+esc(c.t)+'</div><div class="q">'+esc(c.q)+'</div>'}
+return'<div class="face '+side+'" style="--c:'+col+'"><div class="hd"><span class="cat">'+CAT[c.k]+'</span><span class="chip">'+esc(chip)+'</span></div>'+curse+'<div class="bd">'+body+'</div>'+timed+'<div class="ft"><span>Carte '+st.drawn+'</span><span class="tl">'+(c.left!=null&&side==='front'?Math.ceil(c.left)+' s':'')+'</span></div></div>'}
+function render(){const el=$('card'),acts=$('acts'),t=st.teams[st.cur];
+$('turn').innerHTML='Au tour de : <b>'+esc(t.n)+'</b>'+(st.curse?' · une malédiction l’attend':'');
+if(!card){el.className='card';el.innerHTML='<button type="button" class="face cover" id="pile"><div class="qm">?</div><span>Tirer une carte</span><small>'+esc(t.n)+'</small></button>';$('pile').onclick=draw;acts.innerHTML='<button class="btn go" type="button" id="b-draw">Tirer une carte</button>';$('b-draw').onclick=draw;renderTeams();return}
+el.innerHTML=faceHTML('front')+(card.k==='verbe'||card.k==='defi'?faceHTML('back'):'');
+el.className='card'+(flipped?' flip':'');
+if(card.k==='verbe'||card.k==='defi'){const p=card.k==='defi'?2:1;
+acts.innerHTML=flipped?'<button class="btn ok" type="button" id="b-ok">Réussi +'+p+'</button><button class="btn no" type="button" id="b-no">Raté</button><button class="btn" type="button" id="b-fl">Revoir la carte</button>':'<button class="btn go" type="button" id="b-fl">Retourner la carte</button><button class="btn" type="button" id="b-sk">Passer</button>';
+$('b-fl').onclick=()=>{flipped=!flipped;if(flipped)stopTimer();render()};
+if(flipped){$('b-ok').onclick=()=>{score(st.cur,p);next()};$('b-no').onclick=()=>next()}else $('b-sk').onclick=()=>next()}
+else{acts.innerHTML='<button class="btn go" type="button" id="b-ap">Appliquer</button>';$('b-ap').onclick=()=>{if(card.k==='mal')st.curse={t:card.t,q:card.q,sec:card.sec};if(card.pts)score(st.cur,card.pts);next(card.again)}}
+renderTeams()}
+function renderTeams(){const box=$('teams');box.textContent='';st.teams.forEach((t,i)=>{const d=document.createElement('div');d.className='team'+(i===st.cur?' on':'');
+const inp=document.createElement('input');inp.value=t.n;inp.id='team-'+i;inp.setAttribute('aria-label','Nom de l’équipe '+(i+1));inp.onchange=()=>{t.n=inp.value.trim()||('Équipe '+(i+1));save();render()};
+const m=document.createElement('button');m.className='sm';m.type='button';m.textContent='−';m.setAttribute('aria-label','Retirer un point');m.onclick=()=>score(i,-1);
+const sc=document.createElement('span');sc.className='sc';sc.textContent=t.s;
+const p=document.createElement('button');p.className='sm';p.type='button';p.textContent='+';p.setAttribute('aria-label','Ajouter un point');p.onclick=()=>score(i,1);
+d.append(inp,m,sc,p);box.append(d)})}
+function save(){try{localStorage.setItem('jdt-set',JSON.stringify(set))}catch(e){}}
+function bindSettings(){['pr','im','pc','fp'].forEach(k=>{const c=$('t-'+k);c.checked=!!set.t[k];c.onchange=()=>{set.t[k]=c.checked;save()}});
+$('o-show').checked=set.show;$('o-show').onchange=e=>{set.show=e.target.checked;save();if(card)render()};
+$('o-spec').checked=set.spec;$('o-spec').onchange=e=>{set.spec=e.target.checked;save()};
+$('o-sec').value=String(set.sec);$('o-sec').onchange=e=>{set.sec=+e.target.value;save()};
+$('o-n').value=String(st.teams.length);$('o-n').onchange=e=>{const n=+e.target.value;while(st.teams.length<n)st.teams.push({n:'Équipe '+'ABCD'[st.teams.length],s:0});st.teams.length=n;st.cur=st.cur%n;render()};
+$('reset').onclick=()=>{st.teams.forEach(t=>t.s=0);st.cur=0;st.drawn=0;st.curse=null;card=null;stopTimer();render()}}
+
+function start(d){if(d&&d.teams){st=d}else{card=verbCard(V[16],S[4],'im','Chaque hiver,')}
+bindSettings();render()}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body></html>

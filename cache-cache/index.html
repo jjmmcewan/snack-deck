@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cache-cache en français – Cartes</title>
+<style>
+:root{--bg:#f3f1ec;--ink:#1d1d22;--mute:#6a6a72;--card:#fff;--line:#d9d6cf;--btn:#fff;
+--defi:#1f6fb2;--question:#2e8b57;--malediction:#7b2d8e;--atout:#d98e04;
+--defi-t:#e6f0f9;--question-t:#e4f3ea;--malediction-t:#f0e6f4;--atout-t:#fbf0d9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181c;--ink:#f1f0ee;--mute:#a3a3ab;--card:#23242a;--line:#3a3b43;--btn:#2a2b32;
+--defi:#5aa6e6;--question:#4fc084;--malediction:#c27ad6;--atout:#f0b030;
+--defi-t:#1d2a37;--question-t:#1b2e24;--malediction-t:#2c2133;--atout-t:#332a17}}
+:root[data-theme="dark"]{--bg:#17181c;--ink:#f1f0ee;--mute:#a3a3ab;--card:#23242a;--line:#3a3b43;--btn:#2a2b32;
+--defi:#5aa6e6;--question:#4fc084;--malediction:#c27ad6;--atout:#f0b030;
+--defi-t:#1d2a37;--question-t:#1b2e24;--malediction-t:#2c2133;--atout-t:#332a17}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 14px 24px}
+h1{font-size:1.15rem;margin:4px 0 12px;font-weight:700;letter-spacing:.01em;text-align:center}
+.decks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:640px}
+.deck{border:2px solid var(--c);background:var(--t);color:var(--c);border-radius:12px;padding:10px 6px;font:inherit;font-weight:700;cursor:pointer;line-height:1.2}
+.deck small{display:block;font-weight:400;color:var(--mute);margin-top:3px;font-size:.72rem}
+.deck:hover,.deck:focus-visible{background:var(--c);color:#fff}
+.deck:hover small,.deck:focus-visible small{color:#fff}
+.deck[disabled]{opacity:.5}
+.stage{width:100%;max-width:640px;perspective:1200px;margin:16px 0 12px;display:flex;justify-content:center}
+.card{width:min(100%,420px);aspect-ratio:5/7;max-height:68vh;background:var(--card);border:4px solid var(--c);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.card.flip{animation:flip .55s ease}
+@keyframes flip{0%{transform:rotateY(90deg) scale(.92)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.card.flip{animation:none}}
+.hd{background:var(--c);color:#fff;text-align:center;font-weight:700;font-size:clamp(1.2rem,4vw,1.7rem);padding:12px 8px;position:relative}
+.hd i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.75rem;font-weight:400;opacity:.85}
+.tag{align-self:center;margin-top:12px;border:1px solid var(--c);background:var(--t);color:var(--c);border-radius:99px;padding:3px 14px;font-size:.8rem;font-weight:700}
+.ti{margin:12px 18px 0;text-align:center;color:var(--c);font-weight:700;font-size:clamp(1.3rem,4.6vw,1.9rem);line-height:1.15}
+.rule{width:56px;border-top:1px solid var(--line);margin:10px auto 0}
+.tx{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 22px;font-size:clamp(1.05rem,3.6vw,1.45rem);line-height:1.4}
+.ft{background:var(--t);padding:12px 16px;min-height:62px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--c);font-weight:700;flex-wrap:wrap}
+.ft .sub{width:100%;text-align:center;font-weight:400;font-size:.8rem;color:var(--mute)}
+.jt{width:26px;height:26px;border-radius:50%;border:2px solid #a87800;background:#f2b300;display:inline-block}
+.jt.o{background:var(--card);border-color:var(--c)}
+.empty{justify-content:center;align-items:center;text-align:center;padding:30px;color:var(--mute);font-size:1.1rem;line-height:1.5;--c:var(--line);--t:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:640px}
+.b{background:var(--btn);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
+.b:hover,.b:focus-visible{border-color:var(--ink)}
+.b.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;padding:12px 22px;font-size:1.05rem}
+.help{color:var(--mute);font-size:.8rem;margin-top:14px;text-align:center;max-width:520px;line-height:1.5}
+.sr{position:absolute;left:-9999px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.b.sm{padding:6px 12px;font-size:.9rem;font-weight:400}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:640px;margin-top:18px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px}
+.panel h2{font-size:.95rem;margin:0 0 8px}
+.clock{font-size:2.8rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0 10px}
+.clock.done{color:#d64545}
+.pre{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.team{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.team input{flex:1;min-width:0;font:inherit;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.team .n{min-width:34px;text-align:center;font-weight:700;font-size:1.4rem;font-variant-numeric:tabular-nums}
+.team .b{padding:2px 12px;font-size:1.3rem;line-height:1.2}
+@media (max-width:480px){.decks{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:1fr}}
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cache-cache">
+<meta name="theme-color" content="#1d3557">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+<h1>Cache-cache en français</h1>
+<div class="decks" id="decks"></div>
+<div class="stage"><div class="card empty" id="card" aria-live="polite">Pige une carte avec un des paquets,<br>ou tire une carte au hasard.</div></div>
+<div class="row">
+  <button class="b main" id="rand">Carte au hasard</button>
+  <button class="b" id="back">Carte précédente</button>
+  <button class="b" id="shuf">Remélanger</button>
+  <button class="b" id="full">Plein écran</button>
+</div>
+<div class="tools">
+<div class="panel"><h2>Minuteur</h2><div class="clock" id="clock">0:45</div><div class="pre" id="pre"></div><div class="row"><button class="b main sm" id="tgo">Démarrer</button><button class="b sm" id="trs">Remettre</button></div></div>
+<div class="panel"><h2>Jetons par équipe</h2><div id="teams"></div><div class="row"><button class="b sm" id="tadd">Ajouter une équipe</button><button class="b sm" id="tdel">Retirer</button><button class="b sm" id="tz">Tout à zéro</button></div></div>
+</div>
+<p class="help">Raccourcis : espace = carte au hasard, flèche gauche = carte précédente, D, Q, M, A = piger dans un paquet. Une carte déjà piochée ne revient pas avant le remélange du paquet.</p>
+<script>
+var NB="\u00a0";
+var DATA={
+defi:[
+["Le plat préféré","Communication orale","Explique ton plat préféré en 45 secondes, sans dire « euh ». L’équipe cachée est le jury.",2],
+["Écho","Communication orale","Un coéquipier parle 20 secondes de son week-end. Reformule ses propos <b>en tes mots</b> (minimum 2 phrases).",1],
+["Image ou comparaison?","Lecture","Dans un livre de la bibliothèque de classe, trouve une <b>comparaison</b> et une <b>métaphore</b>. Explique la différence entre les deux.",3],
+["Idée principale","Lecture","Lis à voix haute un paragraphe choisi par les cachés. Dégage l’<b>idée principale</b> en une seule phrase.",2],
+["Trois sortes de phrases","Écriture","Écris 3 phrases sur ta classe : une <b>déclarative</b>, une <b>interrogative</b> et une <b>exclamative</b>.",1],
+["Slogan","Écriture","Rédige un slogan de <b>10 mots ou moins</b> pour convaincre les cachés de te donner un indice.",2],
+["Chasse aux accords","Grammaire et orthographe","Corrige les <b>5 erreurs</b> d’accord du participe passé :<br><i>« Les fleurs que Léa a acheté étaient bien arrosé, mais les voisins les ont oublié; elles sont mort, alors Léa les a rapporté au magasin. »</i>",3],
+["Conjugaison express","Grammaire et orthographe","Conjugue « résoudre » au <b>futur simple</b> et au <b>conditionnel présent</b>, aux personnes <b>je, tu et nous</b>.",2],
+["Famille de mots","Vocabulaire","Trouve <b>4 mots</b> de la même famille que « terre ». Les cachés valident chaque mot.",1],
+["Mots précis","Vocabulaire","Remplace <b>3 des 4</b> mots « bien » par des synonymes plus précis :<br><i>« Le film était bien : les acteurs jouaient bien, la musique était bien et la fin était bien. »</i>",2],
+["Décoder l’affiche","Visionnement","Analyse une affiche de la classe choisie par les cachés : quel <b>message</b>, quelle <b>cible</b>, quelle <b>technique</b>?",3],
+["Symbole d’équipe","Représentation","Dessine un symbole qui résume ton équipe, puis <b>justifie-le à l’oral</b> en 30 secondes.",2]],
+question:[
+["Près du tableau?","Réponse orale","L’objet est-il plus près du tableau que de la porte?",1],
+["Trois zones","Réponse orale","L’objet se trouve-t-il dans les zones 1, 2 ou 3?",1],
+["Près du sol?","Réponse orale","L’objet est-il à moins d’un mètre du plancher?",1],
+["Taille","Réponse orale","L’objet est-il plus grand qu’un cahier?",1],
+["Dans un contenant?","Réponse orale","L’objet est-il à l’intérieur d’un meuble ou d’un contenant?",2],
+["Chaud ou froid?","Réponse orale","Désigne une zone. Les cachés répondent « chaud », « tiède » ou « froid ».",2],
+["Zone piège","Réponse orale","Les cachés nomment une zone où l’objet <b>n’est pas</b>.",2],
+["Un adjectif","Réponse orale","Les cachés donnent un <b>adjectif</b> qui décrit l’objet, sans le nommer.",2],
+["Couleur","Réponse orale","Les cachés nomment la <b>couleur dominante</b> de l’objet.",3],
+["Première lettre","Réponse orale","Les cachés donnent la <b>première lettre</b> du nom de l’objet.",4]],
+malediction:[
+["Interrogatoire","Types de phrases","Parlez <b>uniquement avec des phrases interrogatives</b>.","Prochain tour"],
+["Logique obligatoire","Connecteurs logiques","Chaque phrase doit contenir un connecteur logique (« donc », « cependant », « car »).","2 minutes"],
+["Sans « être »","Vocabulaire","Interdit d’utiliser le verbe <b>être</b>, sous toutes ses formes.","2 minutes"],
+["Retour en arrière","Conjugaison","Tout se dit au <b>passé composé</b>.","2 minutes"],
+["Adverbes en vedette","Classes de mots","Chaque phrase commence par un <b>adverbe en -ment</b> (« franchement », « rapidement »...).","2 minutes"],
+["Mots bannis","Vocabulaire","Interdit de dire « oui », « non », « ça » et « chose ».","2 minutes"],
+["Vouvoiement","Registre de langue","Les coéquipiers se <b>vouvoient</b> entre eux.","2 minutes"],
+["Poètes en herbe","Figures de style","Chaque phrase contient une <b>comparaison</b> (« comme », « aussi... que »).","2 minutes"],
+["Phrases complexes","Syntaxe","Chaque phrase contient une <b>subordonnée</b> (« parce que », « quand », « qui »).","2 minutes"],
+["Politesse au conditionnel","Conjugaison","Votre prochaine question est formulée au <b>conditionnel présent</b> (« Pourriez-vous...? »).","Prochaine question"]],
+atout:[
+["Passe-défi","Stratégie","Réussis automatiquement le défi que tu viens de piger. Tu reçois les jetons."],
+["Relance","Stratégie","Défausse le défi pigé et pioches-en un autre."],
+["Dictionnaire","Stratégie","Tu peux utiliser un dictionnaire ou un Bescherelle pendant un défi."],
+["Coup de pouce","Stratégie","Un coéquipier peut te souffler une réponse pendant un défi."],
+["Bouclier","Stratégie","Annule la malédiction que les cachés viennent de jouer."],
+["Jetons doubles","Stratégie","Le prochain défi réussi rapporte le <b>double</b> de jetons."],
+["Question gratuite","Stratégie","Pose la carte Question de ton choix <b>sans payer</b> de jetons."],
+["Miroir","Stratégie","Renvoie la malédiction : ce sont les <b>cachés</b> qui la subissent à leur tour."]]};
+var META={defi:["DÉFI","D","Défis"],question:["QUESTION","Q","Questions"],malediction:["MALÉDICTION","M","Malédictions"],atout:["ATOUT","A","Atouts"]};
+var TYPES=Object.keys(META), piles={}, hist=[], cur=-1;
+function fr(s){return s.replace(/ ([?!:;])/g,NB+"$1").replace(/« /g,"«"+NB).replace(/ »/g,NB+"»")}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function build(t){return shuffle(DATA[t].map(function(c,i){return {t:t,i:i,c:c}}))}
+function reshuffle(){TYPES.forEach(function(t){piles[t]=build(t)});hist=[];cur=-1;counts();var el=document.getElementById("card");el.className="card empty";el.style.removeProperty("--c");el.innerHTML="Paquets remélangés.<br>Pige une carte pour continuer."}
+function counts(){var d=document.getElementById("decks");d.innerHTML="";TYPES.forEach(function(t){var b=document.createElement("button");b.className="deck";b.style.cssText="--c:var(--"+t+");--t:var(--"+t+"-t)";b.innerHTML=META[t][2]+"<small>"+piles[t].length+" / "+DATA[t].length+" restantes</small>";b.onclick=function(){draw(t)};d.appendChild(b)})}
+function draw(t){if(!piles[t].length)piles[t]=build(t);var o=piles[t].pop();hist.push(o);cur=hist.length-1;show(o);counts()}
+function rand(){var all=[];TYPES.forEach(function(t){piles[t].forEach(function(o){all.push(o)})});
+ if(!all.length){reshuffle();return}
+ var o=all[Math.floor(Math.random()*all.length)];piles[o.t]=piles[o.t].filter(function(x){return x!==o});hist.push(o);cur=hist.length-1;show(o);counts()}
+function back(){if(cur>0){cur--;show(hist[cur])}}
+function show(o){var t=o.t,c=o.c,el=document.getElementById("card"),f="";
+ if(t==="defi"||t==="question"){var n=c[3];f="<span>"+(t==="defi"?"Gain":"Coût")+"</span>";for(var k=0;k<n;k++)f+='<span class="jt'+(t==="question"?" o":"")+'"></span>';f+="<span>"+n+" jeton"+(n>1?"s":"")+"</span>"+(t==="question"?'<div class="sub">Les cachés répondent en phrase complète.</div>':"")}
+ else if(t==="malediction")f="<span>Durée : "+c[3]+"</span><div class=\"sub\">Chaque faute signalée : – 1 jeton</div>";
+ else f="<span>Usage unique</span><div class=\"sub\">À garder en main jusqu’au moment voulu</div>";
+ el.className="card";el.style.cssText="--c:var(--"+t+");--t:var(--"+t+"-t)";
+ el.innerHTML='<div class="hd">'+META[t][0]+"<i>"+META[t][1]+(o.i+1)+'</i></div><div class="tag">'+fr(c[1])+'</div><div class="ti">'+fr(c[0])+'</div><div class="rule"></div><div class="tx"><div>'+fr(c[2])+'</div></div><div class="ft">'+f+"</div>";
+ void el.offsetWidth;el.classList.add("flip")}
+document.getElementById("rand").onclick=rand;
+document.getElementById("back").onclick=back;
+document.getElementById("shuf").onclick=reshuffle;
+document.getElementById("full").onclick=function(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener("keydown",function(e){if(e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey)return;var k=e.key.toLowerCase();
+ if(k===" "){e.preventDefault();rand()}else if(k==="arrowleft")back();
+ else if(k==="d")draw("defi");else if(k==="q")draw("question");else if(k==="m")draw("malediction");else if(k==="a")draw("atout")});
+var dur=45,left=45,tmr=null;
+function fmt(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function clk(){var c=document.getElementById("clock");c.textContent=fmt(left);c.className="clock"+(left===0?" done":"")}
+function stopT(){if(tmr){clearInterval(tmr);tmr=null}document.getElementById("tgo").textContent="Démarrer"}
+function setDur(s){stopT();dur=s;left=s;clk()}
+function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(function(d){var o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start(a.currentTime+d);o.stop(a.currentTime+d+.2)})}catch(e){}}
+function goT(){if(tmr){stopT();return}if(left===0)left=dur;document.getElementById("tgo").textContent="Pause";clk();tmr=setInterval(function(){left--;if(left<=0){left=0;stopT();clk();beep()}else clk()},1000)}
+[[30,"30 s"],[45,"45 s"],[60,"1 min"],[120,"2 min"],[180,"3 min"]].forEach(function(p){var b=document.createElement("button");b.className="b sm";b.textContent=p[1];b.onclick=function(){setDur(p[0])};document.getElementById("pre").appendChild(b)});
+document.getElementById("tgo").onclick=goT;
+document.getElementById("trs").onclick=function(){setDur(dur)};
+var teams=[{n:"Équipe 1",v:0},{n:"Équipe 2",v:0}];
+function renderTeams(){var box=document.getElementById("teams");box.innerHTML="";teams.forEach(function(t){var r=document.createElement("div");r.className="team";var inp=document.createElement("input");inp.value=t.n;inp.setAttribute("aria-label","Nom de l’équipe");inp.oninput=function(){t.n=inp.value};var s=document.createElement("span");s.className="n";s.textContent=t.v;function mk(l,d,al){var b=document.createElement("button");b.className="b";b.textContent=l;b.setAttribute("aria-label",al);b.onclick=function(){t.v=Math.max(0,t.v+d);s.textContent=t.v};return b}r.appendChild(inp);r.appendChild(mk("−",-1,"Retirer un jeton"));r.appendChild(s);r.appendChild(mk("+",1,"Ajouter un jeton"));box.appendChild(r)})}
+document.getElementById("tadd").onclick=function(){if(teams.length<6){teams.push({n:"Équipe "+(teams.length+1),v:0});renderTeams()}};
+document.getElementById("tdel").onclick=function(){if(teams.length>1){teams.pop();renderTeams()}};
+document.getElementById("tz").onclick=function(){teams.forEach(function(t){t.v=0});renderTeams()};
+clk();renderTeams();
+TYPES.forEach(function(t){piles[t]=build(t)});counts();
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>

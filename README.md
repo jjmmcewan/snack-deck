@@ -1,19 +1,25 @@
 # Snack Deck
 
-Tiny exercise card games for two busy parents.
+Small card games that work offline as iPhone home-screen apps.
 
-Play it at **https://jjmmcewan.github.io/snack-deck/**
+All decks: **https://jjmmcewan.github.io/snack-deck/decks/**
 
-On iPhone: open the link in Safari, tap **Share → Add to Home Screen**, and open it once while online. After that it works offline.
+| Deck | Link |
+|---|---|
+| Snack Deck (exercise + Watch-Along) | https://jjmmcewan.github.io/snack-deck/ |
+| Le jeu des temps | https://jjmmcewan.github.io/snack-deck/temps/ |
+| Cache-cache en français | https://jjmmcewan.github.io/snack-deck/cache-cache/ |
+| Enquête à l’imparfait | https://jjmmcewan.github.io/snack-deck/enquete/ |
+| Cartes avoir / être (printable) | https://jjmmcewan.github.io/snack-deck/avoir-etre/ |
 
-## Decks
-
-- **Snack Deck**: deal a hand of 1, 3 or 5 short exercise cards, with a C-section-friendly core rebuild suit.
-- **Watch-Along**: draw a card whenever someone on the show draws one. Exercise cards, powerups and curses.
+On iPhone: open a deck in Safari, tap **Share → Add to Home Screen**, and open it once while online. After that it works offline.
 
 ## Files
+
+Each deck has its own folder (the Snack Deck lives at the top level) with:
 
 - `index.html`: the game
 - `sw.js`: offline cache (bump `VERSION` whenever `index.html` changes)
 - `manifest.json` and `icon-*.png`: home-screen app settings and icons
-- `.nojekyll`: tells GitHub Pages to publish the files as they are
+
+`decks/` is the list of all decks. `.nojekyll` tells GitHub Pages to publish the files as they are.

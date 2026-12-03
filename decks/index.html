@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card decks</title>
+<style>
+/* VOICE everyday: a simple shelf of card games
+   IDEA a row of card boxes on a shelf, each in its own colour
+   PICTURE each deck shown as a coloured card with its icon
+   COLOUR warm paper ground, each deck's own colour
+   TYPE system sans
+   LAYOUT title, then a grid of deck cards; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fbf3ea,#1c1413);--ink:light-dark(#2a1d1b,#f6ebe4);--soft:light-dark(#6d5a55,#c8b5ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px)}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px}
+p.sub{margin:0 0 28px;color:var(--soft)}
+h2{font-size:20px;margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+a.deck{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;color:#fff;background:var(--c);border-radius:18px;padding:14px;min-height:92px}
+a.deck:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+a.deck img{width:64px;height:64px;border-radius:14px}
+a.deck b{display:block;font-size:18px;line-height:1.2}
+a.deck span{font-size:14px;opacity:.9}
+.tip{margin-top:32px;color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Card decks</h1>
+<p class="sub">Each deck works on its own and can be added to an iPhone home screen.</p>
+<h2>Getting back in shape</h2>
+<div class="grid">
+<a class="deck" style="--c:#b8322a" href="../"><img src="../icon-180.png" alt=""><div><b>Snack Deck</b><span>Short exercises + Watch-Along</span></div></a>
+</div>
+<h2>Français</h2>
+<div class="grid">
+<a class="deck" style="--c:#0E2A47" href="../temps/"><img src="../temps/icon-180.png" alt=""><div><b>Le jeu des temps</b><span>Présent, imparfait, passé composé, futur proche</span></div></a>
+<a class="deck" style="--c:#1d3557" href="../cache-cache/"><img src="../cache-cache/icon-180.png" alt=""><div><b>Cache-cache en français</b><span>Défis et questions en équipes</span></div></a>
+<a class="deck" style="--c:#3b2a4d" href="../enquete/"><img src="../enquete/icon-180.png" alt=""><div><b>Enquête à l’imparfait</b><span>Défis et questions à l’imparfait</span></div></a>
+<a class="deck" style="--c:#1F5A9E" href="../avoir-etre/"><img src="../avoir-etre/icon-180.png" alt=""><div><b>Cartes avoir / être</b><span>Pages à imprimer, passé composé</span></div></a>
+</div>
+<p class="tip">To install a deck on an iPhone: open it in Safari, tap Share → Add to Home Screen, then open it once while online.</p>
+</main>
+</body>
+</html>
