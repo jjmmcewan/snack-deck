@@ -12,6 +12,7 @@ All decks: **https://jjmmcewan.github.io/snack-deck/decks/**
 | Enquête à l’imparfait | https://jjmmcewan.github.io/snack-deck/enquete/ |
 | Cartes avoir / être (printable) | https://jjmmcewan.github.io/snack-deck/avoir-etre/ |
 | Les classes de mots, en cartes | https://jjmmcewan.github.io/snack-deck/classes-de-mots/ |
+| Le Bescherelle, mode d’emploi | https://jjmmcewan.github.io/snack-deck/bescherelle/ |
 
 On iPhone: open a deck in Safari, tap **Share → Add to Home Screen**, and open it once while online. After that it works offline.
 

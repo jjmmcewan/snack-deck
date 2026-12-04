@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bescherelle">
+<meta name="theme-color" content="#0f3f2f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Le Bescherelle, mode d'emploi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chaleureux, clair, encourageant — pour des élèves de 12-13 ans
+   IDEA: une page de dictionnaire de conjugaison qu'on annote au surligneur
+   PICTURE: un livre ouvert : index à gauche, tableau à droite, flèche qui les relie
+   COLOUR and TYPE: vert forêt dominant, papier blanc, surligneur jaune ; Bitter + Atkinson Hyperlegible
+   LAYOUT: bandeau vert plein, puis sections en colonne, tableau interactif, quiz */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf7,#0f1915);--ink:light-dark(#17221d,#e9efe9);--soft:light-dark(#4b5a53,#a9b8b0);--green:light-dark(#165a42,#2f8a68);--deep:light-dark(#0f3f2f,#0b2a20);--paper:light-dark(#ffffff,#16231e);--line:light-dark(#dfe5df,#2a3a33);--hi:#ffd84a;--hiInk:#1d1a05;--ok:light-dark(#11734d,#5fd3a0);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bitter,Georgia,serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1140px;margin:0 auto}
+mark{background:var(--hi);color:var(--hiInk);padding:0 .2em;border-radius:3px}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--deep);color:#f3f7f2}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5.5vw,56px);color:#fff}
+.hero p{font-size:18px;color:#d5e3db;max-width:34em}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#ffffff1a;color:#fff;text-decoration:none;font-weight:700;border:1px solid #ffffff33}
+.nav a.main{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+.book{width:100%;height:auto;display:block}
+.cap{font-size:13px;color:#b9cbc1;margin-top:6px;text-align:center}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Le Bescherelle, mode d'emploi</h1>
+      <p>Tu ne sais pas comment écrire un verbe ? Ton Bescherelle a la réponse. Apprends à trouver n'importe quel verbe en <mark>quatre étapes</mark>, puis relève les défis.</p>
+      <nav class="nav">
+        <a class="main" href="#apprendre">Apprendre</a>
+        <a href="#defi">Défi du tableau</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </div>
+    <figure style="margin:0">
+      <svg class="book" viewBox="0 0 560 360" role="img" aria-label="Un livre ouvert : à gauche l'index où nager renvoie au numéro 17, à droite le tableau 17 du verbe manger">
+        <defs>
+          <linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".9" stop-color="#eef2ec"/><stop offset="1" stop-color="#d7ddd5"/></linearGradient>
+          <linearGradient id="pg2" x1="1" x2="0"><stop offset="0" stop-color="#fff"/><stop offset=".9" stop-color="#eef2ec"/><stop offset="1" stop-color="#d7ddd5"/></linearGradient>
+        </defs>
+        <ellipse cx="280" cy="338" rx="250" ry="14" fill="#00000040"/>
+        <path d="M30 40 Q150 22 278 44 L278 330 Q150 308 30 326Z" fill="#2c7a5c"/>
+        <path d="M530 40 Q410 22 282 44 L282 330 Q410 308 530 326Z" fill="#2c7a5c"/>
+        <path d="M40 34 Q155 18 276 38 L276 318 Q155 300 40 314Z" fill="url(#pg)"/>
+        <path d="M520 34 Q405 18 284 38 L284 318 Q405 300 520 314Z" fill="url(#pg2)"/>
+        <g font-family="Atkinson Hyperlegible,sans-serif" fill="#2a3530">
+          <text x="66" y="70" font-family="Bitter,serif" font-weight="800" font-size="19" fill="#165a42">Index</text>
+          <text x="66" y="108" font-size="15">mûrir</text><text x="236" y="108" font-size="15" text-anchor="end">19</text>
+          <text x="66" y="134" font-size="15">nager</text><text x="236" y="134" font-size="15" text-anchor="end">17</text>
+          <text x="66" y="160" font-size="15">naître</text><text x="236" y="160" font-size="15" text-anchor="end">70</text>
+          <text x="66" y="186" font-size="15">neiger</text><text x="236" y="186" font-size="15" text-anchor="end">17</text>
+          <text x="66" y="212" font-size="15">nettoyer</text><text x="236" y="212" font-size="15" text-anchor="end">21</text>
+          <text x="66" y="238" font-size="15">nourrir</text><text x="236" y="238" font-size="15" text-anchor="end">19</text>
+          <text x="306" y="70" font-family="Bitter,serif" font-weight="800" font-size="19" fill="#165a42">17 · manger</text>
+          <text x="306" y="98" font-size="12" fill="#5b6b63">INDICATIF</text>
+          <text x="306" y="120" font-size="13" font-weight="700">Présent</text><text x="412" y="120" font-size="13" font-weight="700">Imparfait</text>
+          <text x="306" y="142" font-size="13">je mange</text><text x="412" y="142" font-size="13">je mangeais</text>
+          <text x="306" y="162" font-size="13">tu manges</text><text x="412" y="162" font-size="13">tu mangeais</text>
+          <text x="306" y="182" font-size="13">il mange</text><text x="412" y="182" font-size="13">il mangeait</text>
+          <text x="306" y="202" font-size="13">nous mangeons</text><text x="412" y="202" font-size="13">nous mangions</text>
+          <text x="306" y="222" font-size="13">vous mangez</text><text x="412" y="222" font-size="13">vous mangiez</text>
+          <text x="306" y="242" font-size="13">ils mangent</text><text x="412" y="242" font-size="13">ils mangeaient</text>
+        </g>
+        <rect x="60" y="119" width="186" height="22" rx="4" fill="#ffd84a" opacity=".55"/>
+        <rect x="406" y="188" width="104" height="20" rx="4" fill="#ffd84a" opacity=".55"/>
+        <path d="M244 130 C300 110 330 60 312 56" fill="none" stroke="#e0533d" stroke-width="3" stroke-dasharray="6 5"/>
+        <path d="M304 52 l10 4 -6 9" fill="none" stroke="#e0533d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <figcaption class="cap">Exemple : les numéros changent selon l'édition de ton Bescherelle.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<style>
+.steps{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:18px}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,.8fr);gap:18px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.num{width:56px;height:56px;border-radius:50%;background:var(--green);color:#fff;font:800 26px Bitter,serif;display:grid;place-items:center}
+.step p{margin:.2em 0;color:var(--soft)}.step p strong{color:var(--ink)}
+.ex{background:light-dark(#f1f6f1,#1c2c25);border-radius:12px;padding:12px 16px;font-size:16px}
+.ex b{display:block;font-size:13px;color:var(--green);text-transform:none;margin-bottom:2px}
+.lead{max-width:44em;color:var(--soft);font-size:18px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:28px}
+.tip{border-left:6px solid var(--hi);background:var(--paper);border-radius:0 12px 12px 0;padding:14px 18px}
+.tip h3{font-size:18px}.tip p{margin:0;color:var(--soft)}
+@media(max-width:760px){.step{grid-template-columns:56px minmax(0,1fr)}.step .ex{grid-column:1/-1}}
+</style>
+<section class="band" id="apprendre">
+  <div class="wrap">
+    <h2>Trouver un verbe en quatre étapes</h2>
+    <p class="lead">Suivons un exemple ensemble. Tu veux écrire : « Hier, nous <mark>???</mark> dans le lac. » avec le verbe <strong>nager</strong> à l'imparfait.</p>
+    <ol class="steps">
+      <li class="step"><span class="num">1</span>
+        <div><h3>Trouve l'infinitif</h3><p>Le Bescherelle classe les verbes par leur <strong>infinitif</strong> (la forme qui finit en -er, -ir, -re, -oir). Si tu as une forme conjuguée, demande-toi : « Il faut… quoi ? »</p></div>
+        <div class="ex"><b>Exemple</b>nous nagions → il faut <strong>nager</strong><br>ils ont pris → il faut <strong>prendre</strong></div></li>
+      <li class="step"><span class="num">2</span>
+        <div><h3>Cherche dans l'index</h3><p>Va à la <strong>fin du livre</strong>. L'index est une liste alphabétique de milliers de verbes. À côté de chaque verbe, il y a un <strong>numéro</strong>.</p></div>
+        <div class="ex"><b>Exemple</b>nager ........ 17<br><em>Attention : c'est le numéro du tableau, pas de la page !</em></div></li>
+      <li class="step"><span class="num">3</span>
+        <div><h3>Ouvre le tableau modèle</h3><p>Les numéros des tableaux sont imprimés en haut des pages. Le tableau montre souvent un <strong>autre verbe</strong> qui se conjugue de la même façon : c'est le verbe <strong>modèle</strong>.</p></div>
+        <div class="ex"><b>Exemple</b>Tableau 17 = <strong>manger</strong>. Nager se conjugue comme manger.</div></li>
+      <li class="step"><span class="num">4</span>
+        <div><h3>Choisis le mode, le temps, la personne</h3><p>Trouve la bonne <strong>case</strong> : le mode (indicatif, subjonctif, conditionnel, impératif), puis le temps (présent, imparfait…), puis la personne (je, tu, il, nous…). Remplace ensuite le début du modèle par ton verbe.</p></div>
+        <div class="ex"><b>Exemple</b>Indicatif → imparfait → nous : <strong>nous mangions</strong><br>donc : nous <mark>nagions</mark></div></li>
+    </ol>
+    <div class="tips">
+      <div class="tip"><h3>Le piège du numéro</h3><p>Le numéro de l'index mène à un <strong>tableau</strong>. Ne cherche pas la page 17 !</p></div>
+      <div class="tip"><h3>Copie seulement la fin</h3><p>Garde le début de <strong>ton</strong> verbe et copie la terminaison du modèle : mang<u>eons</u> → nag<u>eons</u>.</p></div>
+      <div class="tip"><h3>Les règles au début</h3><p>Le début du livre explique la grammaire du verbe : les groupes, les accords du participe passé, etc.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.defi{background:light-dark(#eaf2ec,#132019)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
+.tab{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.tab h3{color:var(--green)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px}
+.mode{border-top:2px solid var(--line);padding-top:6px}
+.mode .t{font-weight:700;font-size:14px;color:var(--soft);margin-bottom:4px}
+.cell{display:block;width:100%;text-align:left;min-height:34px;padding:4px 8px;border:0;background:none;color:var(--ink);border-radius:6px;font-size:15px}
+.cell:hover{background:light-dark(#f2f6e6,#22342b)}
+.cell.good{background:var(--hi);color:var(--hiInk);font-weight:700}
+.cell.wrong{background:light-dark(#fde3e0,#4a1f1c);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.card{background:var(--paper);border:2px solid var(--green);border-radius:16px;padding:20px;position:sticky;top:16px}
+.prog{font-size:14px;color:var(--soft)}
+.sent{font-size:20px;margin:.4em 0}.sent span{border-bottom:3px dashed var(--green);padding:0 .3em}
+.hint{font-size:15px;color:var(--soft)}
+.msg{min-height:1.6em;font-weight:700;margin:8px 0}.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+input[type=text]{font:inherit;font-size:17px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 160px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--green);color:#fff;font-weight:700}
+.btn.alt{background:transparent;color:var(--green);border:2px solid var(--green)}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+@media(max-width:860px){.dgrid{grid-template-columns:1fr}.card{position:static;order:-1}}
+</style>
+<section class="band defi" id="defi">
+  <div class="wrap">
+    <h2>Défi du tableau</h2>
+    <p class="lead">Tous ces verbes se conjuguent comme <strong>manger</strong>. Pour chaque phrase : <strong>1)</strong> clique sur la bonne case du tableau, <strong>2)</strong> écris ton verbe conjugué.</p>
+    <div class="dgrid">
+      <div class="tab"><h3>Tableau 17 · manger</h3><div class="modes" id="tableau"></div>
+        <p class="note">Tableau d'exemple. Dans ton Bescherelle, le numéro et la présentation peuvent être différents, et il y a plus de temps.</p></div>
+      <div class="card" aria-live="polite">
+        <div class="prog" id="dprog"></div>
+        <p class="sent" id="dsent"></p>
+        <p class="hint" id="dhint"></p>
+        <div class="msg" id="dmsg"></div>
+        <form class="row" id="dform" hidden><input type="text" id="dinput" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ton verbe conjugué"><button class="btn">Vérifier</button></form>
+        <div class="row"><button class="btn alt" id="dnext" hidden>Défi suivant</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qbox{max-width:760px;margin:20px auto 0;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.qtext{font:700 22px/1.3 Bitter,serif;margin:.2em 0 .8em}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;min-height:52px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--green)}
+.opt.good{border-color:var(--ok);background:light-dark(#e3f5ec,#173a2b)}
+.opt.bad{border-color:var(--bad);background:light-dark(#fde3e0,#3e1d1a)}
+.expl{margin-top:14px;padding:12px 16px;border-radius:12px;background:light-dark(#f4f7f2,#1b2b24)}
+.score{text-align:center}.score .big{font:800 clamp(48px,9vw,72px)/1 Bitter,serif;color:var(--green)}
+#quiz h2{text-align:center}
+</style>
+<section class="band" id="quiz">
+  <div class="wrap">
+    <h2>Quiz : es-tu un pro du Bescherelle ?</h2>
+    <div class="qbox" id="qbox" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>footer{background:var(--deep);color:#c9d9cf;font-size:14px;text-align:center}footer a{color:#fff}</style>
+<footer class="band"><p style="margin:0">Astuce : garde ton Bescherelle sur ton pupitre pendant l'écriture. <a href="#apprendre">Revoir les étapes</a></p></footer>
+
+<script>
+{
+const T=[
+ {m:'Indicatif',t:'Présent',f:['je mange','tu manges','il mange','nous mangeons','vous mangez','ils mangent']},
+ {m:'Indicatif',t:'Imparfait',f:['je mangeais','tu mangeais','il mangeait','nous mangions','vous mangiez','ils mangeaient']},
+ {m:'Indicatif',t:'Passé composé',f:["j'ai mangé",'tu as mangé','il a mangé','nous avons mangé','vous avez mangé','ils ont mangé']},
+ {m:'Indicatif',t:'Futur simple',f:['je mangerai','tu mangeras','il mangera','nous mangerons','vous mangerez','ils mangeront']},
+ {m:'Conditionnel',t:'Présent',f:['je mangerais','tu mangerais','il mangerait','nous mangerions','vous mangeriez','ils mangeraient']},
+ {m:'Subjonctif',t:'Présent',f:['que je mange','que tu manges',"qu'il mange",'que nous mangions','que vous mangiez',"qu'ils mangent"]}
+];
+const D=[
+ {s:'Hier, nous ___ dans le lac.',v:'nager',k:'1-3',a:['nagions'],h:'« Hier » + une action qui dure : indicatif imparfait.'},
+ {s:'Maintenant, nous ___ en autobus.',v:'voyager',k:'0-3',a:['voyageons'],h:'« Maintenant » : indicatif présent. Attention au e !'},
+ {s:'Demain, ils ___ leur dîner.',v:'partager',k:'3-5',a:['partageront'],h:'« Demain » : indicatif futur simple.'},
+ {s:'Il faut que vous ___ un peu.',v:'bouger',k:'5-4',a:['bougiez'],h:'« Il faut que » est toujours suivi du subjonctif.'},
+ {s:'Si tu pouvais, tu ___ de place.',v:'changer',k:'4-1',a:['changerais'],h:'« Si… pouvais » : on utilise le conditionnel présent.'},
+ {s:'Ce matin, elle ___ ses légumes.',v:'manger',k:'2-2',a:['a mangé','a mange'],h:'Action terminée ce matin : passé composé. Écris l\'auxiliaire aussi !'}
+];
+const tab=document.getElementById('tableau');
+tab.innerHTML=T.map((c,i)=>`<div class="mode"><div class="t">${c.m} · ${c.t}</div>${c.f.map((f,j)=>`<button class="cell" data-k="${i}-${j}">${f}</button>`).join('')}</div>`).join('');
+let di=0,step=1;
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').trim();
+function showD(){
+ const d=D[di];step=1;
+ $('dprog').textContent=`Défi ${di+1} sur ${D.length}`;
+ $('dsent').innerHTML=d.s.replace('___',`<span>${d.v}</span>`);
+ $('dhint').textContent='Étape 1 : '+d.h+' Clique sur la case qui correspond.';
+ $('dmsg').textContent='';$('dmsg').className='msg';
+ $('dform').hidden=true;$('dnext').hidden=true;$('dinput').value='';
+ tab.querySelectorAll('.cell').forEach(c=>c.className='cell');
+}
+tab.addEventListener('click',e=>{
+ const c=e.target.closest('.cell');if(!c||step!==1)return;
+ const d=D[di];
+ if(c.dataset.k===d.k){c.classList.add('good');step=2;
+  $('dmsg').textContent='Bonne case !';$('dmsg').className='msg ok';
+  $('dhint').textContent=`Étape 2 : le modèle dit « ${c.textContent} ». Écris maintenant le verbe ${d.v} (seulement le verbe, sans le sujet).`;
+  $('dform').hidden=false;$('dinput').focus({preventScroll:true});
+ }else{c.classList.remove('wrong');void c.offsetWidth;c.classList.add('wrong');
+  $('dmsg').textContent='Pas cette case. Vérifie le mode, le temps et la personne.';$('dmsg').className='msg no';}
+});
+$('dform').addEventListener('submit',e=>{
+ e.preventDefault();const d=D[di];const v=norm($('dinput').value);
+ if(d.a.includes(v)){$('dmsg').textContent='Bravo ! « '+d.a[0]+' » est la bonne réponse.';$('dmsg').className='msg ok';
+  $('dform').hidden=true;$('dnext').hidden=false;$('dnext').textContent=di<D.length-1?'Défi suivant':'Recommencer les défis';$('dnext').focus({preventScroll:true});}
+ else{$('dmsg').textContent='Presque ! Garde le début « '+d.v.slice(0,-2)+' » et copie la fin du modèle.';$('dmsg').className='msg no';}
+});
+$('dnext').addEventListener('click',()=>{di=(di+1)%D.length;showD()});
+showD();
+
+const Q=[
+ {q:"Avant d'ouvrir ton Bescherelle, qu'est-ce que tu dois trouver ?",o:["Le sujet de la phrase","L'infinitif du verbe","Le numéro de la page","La couleur du livre"],a:1,e:"Le Bescherelle classe les verbes par leur infinitif (manger, finir, prendre…)."},
+ {q:"« Elles finissaient leurs devoirs. » Quel est l'infinitif ?",o:["finisser","fini","finir","finissaient"],a:2,e:"Il faut… finir ! C'est un verbe du 2e groupe."},
+ {q:"« Nous avons pris l'autobus. » Quel est l'infinitif ?",o:["prendre","pris","prier","prender"],a:0,e:"« Pris » est le participe passé du verbe prendre."},
+ {q:"Où se trouve la liste alphabétique de tous les verbes ?",o:["Au début du livre","Au milieu du livre","À la fin du livre","Sur la couverture"],a:2,e:"L'index est à la fin. Le début du livre explique surtout les règles de grammaire."},
+ {q:"Dans l'index, le numéro à côté d'un verbe, c'est…",o:["le numéro de la page","le numéro du tableau modèle","le groupe du verbe","le nombre de temps"],a:1,e:"C'est le numéro du tableau ! Cherche ce numéro en haut des pages de tableaux."},
+ {q:"L'index dit que « nager » se conjugue comme « manger ». Que fais-tu ?",o:["Je copie exactement « manger »","Je cherche un autre livre","Je garde « nag- » et je copie la terminaison de manger","J'écris l'infinitif"],a:2,e:"Mangeons → nageons. On garde le début de son verbe et on copie la fin du modèle."},
+ {q:"« Il faut que tu ___ (faire) tes devoirs. » Où regardes-tu dans le tableau ?",o:["Indicatif présent","Subjonctif présent","Conditionnel présent","Impératif"],a:1,e:"« Il faut que » est suivi du subjonctif : que tu fasses."},
+ {q:"« Si j'avais le temps, je ___ (lire) ce roman. » Quel temps cherches-tu ?",o:["Futur simple","Imparfait","Conditionnel présent","Passé composé"],a:2,e:"Si + imparfait → conditionnel : je lirais."},
+ {q:"« Mes amis et moi » correspond à quelle personne ?",o:["ils (3e pers. pluriel)","je (1re pers. singulier)","vous (2e pers. pluriel)","nous (1re pers. pluriel)"],a:3,e:"Moi + d'autres personnes = nous. Mes amis et moi mangeons."},
+ {q:"Le tableau montre « nous mangeons ». Comment écrire le verbe voyager ?",o:["nous voyagons","nous voyageons","nous voyagions","nous voyageont"],a:1,e:"Les verbes en -ger gardent le e devant a et o : nous voyageons."}
+];
+let qi=0,sc=0;const box=$('qbox');
+function showQ(){
+ if(qi>=Q.length){const msg=sc===Q.length?'Parfait ! Tu es un vrai pro du Bescherelle.':sc>=7?'Très bien ! Revois les questions manquées.':'Bon effort ! Relis les quatre étapes et réessaie.';
+  box.innerHTML=`<div class="score"><div class="big">${sc}/${Q.length}</div><p style="font-size:19px">${msg}</p><button class="btn" id="qre">Recommencer</button></div>`;
+  $('qre').onclick=()=>{qi=0;sc=0;showQ()};return;}
+ const x=Q[qi];
+ box.innerHTML=`<div class="bar"><i style="width:${qi/Q.length*100}%"></i></div><div class="prog">Question ${qi+1} sur ${Q.length} · Score : ${sc}</div><p class="qtext">${x.q}</p><div class="opts">${x.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><div id="qfb"></div>`;
+}
+box.addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b||b.disabled)return;
+ const x=Q[qi],i=+b.dataset.i,ok=i===x.a;if(ok)sc++;
+ box.querySelectorAll('.opt').forEach((o,j)=>{o.disabled=true;if(j===x.a)o.classList.add('good');else if(j===i)o.classList.add('bad')});
+ $('qfb').innerHTML=`<div class="expl"><strong style="color:var(${ok?'--ok':'--bad'})">${ok?'Exact !':'Pas tout à fait.'}</strong> ${x.e}</div><div class="row" style="margin-top:12px"><button class="btn" id="qn">${qi<Q.length-1?'Question suivante':'Voir mon score'}</button></div>`;
+ $('qn').onclick=()=>{qi++;showQ()};$('qn').focus({preventScroll:true});
+});
+showQ();
+}
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
